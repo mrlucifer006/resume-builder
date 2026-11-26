@@ -128,6 +128,9 @@ def build_context(
     max_projects: int = 6,
     bullets_per_project: int = 2,
     max_certs: int = 10,
+    max_achievements: Optional[int] = None,
+    max_leadership: Optional[int] = None,
+    bullets_per_experience: Optional[int] = None,
 ) -> dict:
     """
     Build template context dictionary from the user profile and optional tailored overrides.
@@ -211,12 +214,15 @@ def build_context(
             tech_line = f"Tech: {', '.join(tech_items)}" if tech_items else ""
         else:
             tech_line = str(raw_tech or "").strip()
+        exp_bullets = _normalize_bullets(item.get("bullets"))
+        if bullets_per_experience is not None:
+            exp_bullets = exp_bullets[:bullets_per_experience]
         experience.append(
             {
                 "company": str(item.get("company") or item.get("title") or "").strip(),
                 "role": str(item.get("role") or "").strip(),
                 "period": str(item.get("period") or "").strip(),
-                "bullets": _normalize_bullets(item.get("bullets")),
+                "bullets": exp_bullets,
                 "tech": tech_line,
             }
         )
@@ -275,6 +281,8 @@ def build_context(
         else (profile.get("achievements") or [])
     )
     achievements = [str(a).strip() for a in raw_achievements if str(a).strip()]
+    if max_achievements is not None:
+        achievements = achievements[:max_achievements]
 
     if "certifications" in tailored:
         certifications = [
@@ -299,9 +307,11 @@ def build_context(
 
     if "leadership" in tailored:
         leadership = [str(l).strip() for l in (tailored["leadership"] or []) if str(l).strip()]
+        if max_leadership is not None:
+            leadership = leadership[:max_leadership]
     else:
         leadership = []
-        max_lead = 3 if compact else 4
+        max_lead = max_leadership if max_leadership is not None else (3 if compact else 4)
         for pos in (profile.get("leadership") or [])[:max_lead]:
             if isinstance(pos, str):
                 if pos.strip():
@@ -420,17 +430,21 @@ def build_resume(
     pdf_path = resolved_out / f"{name}.pdf"
 
     attempts = [
-        (False, 6, 2, 10),
-        (True, 5, 1, 8),
-        (True, 4, 1, 8),
-        (True, 4, 1, 6),
+        # (compact, max_projects, bullets_per_project, max_certs, max_achievements, max_leadership, bullets_per_experience)
+        (False, 6, 2, 10, None, None, None),
+        (True, 5, 1, 8, None, None, None),
+        (True, 4, 1, 8, None, None, None),
+        (True, 4, 1, 6, None, None, None),
+        (True, 4, 1, 6, 5, 2, 2),
+        (True, 4, 1, 4, 3, 2, 2),
+        (True, 3, 1, 4, 3, 2, 2),
     ]
 
     best_pages = 999
     best_tex: Optional[str] = None
     best_pdf_bytes: Optional[bytes] = None
 
-    for compact_flag, max_p, b_per_p, max_c in attempts:
+    for compact_flag, max_p, b_per_p, max_c, max_ach, max_lead, b_per_exp in attempts:
         ctx = build_context(
             profile,
             tailored=tailored,
@@ -438,6 +452,9 @@ def build_resume(
             max_projects=max_p,
             bullets_per_project=b_per_p,
             max_certs=max_c,
+            max_achievements=max_ach,
+            max_leadership=max_lead,
+            bullets_per_experience=b_per_exp,
         )
         current_tex = render_tex(ctx)
         current_pdf = compile_pdf(current_tex, resolved_out, name=name)
