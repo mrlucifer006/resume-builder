@@ -356,3 +356,53 @@ All providers clean `<think>` blocks and code fences before `json.loads`, using 
   - Read through the `.bat` files.
 - [ ] **Step 3:** Delete `reference_biosite/`, then run the full test suite. Expected: all pass.
 - [ ] **Step 4:** Commit `feat: installers, launchers, README`.
+
+### Task 4b: Company web research (added 2026-11-26 at the user's request)
+
+The app searches the web for the company, summarizes what it does, its products, values and tech, and uses that to tailor the resume. It needs no API key. Network calls go only to DuckDuckGo's HTML endpoint, Wikipedia's REST API and the top result pages. Only the company name and role are sent.
+
+**Files:**
+- Create: `resume_builder/research.py`
+- Modify: `resume_builder/generate.py` (`build_tailored` gains `research: bool = True`), `resume_builder/__main__.py` (`research` subcommand)
+- Test: `tests/test_research.py`, which serves canned search HTML, a Wikipedia JSON and a company page from `tests/fake_server.py`. Base URLs are injected, so there is no real network.
+
+**Interfaces (produces):**
+- `research.SEARCH_URL = "https://html.duckduckgo.com/html/"`, `research.WIKI_URL = "https://en.wikipedia.org/api/rest_v1/page/summary/"`. Both are module constants so tests can override them.
+- `research.search(query: str, max_results: int = 5, timeout: int = 10) -> list[dict{"title","url","snippet"}]`: POSTs `q=<query>`, parses `a.result__a` and `.result__snippet` with `html.parser`, and unwraps DuckDuckGo redirect links (the `uddg=` param). Returns `[]` on any error.
+- `research.wikipedia_summary(name: str, timeout: int = 10) -> str`: the `extract` field, or `""`.
+- `research.fetch_text(url: str, limit: int = 8000, timeout: int = 10) -> str`: http/https only, reads at most 1 MB, strips script/style/nav/footer, collapses whitespace, and returns `""` on error.
+- `research.research_company(company: str, role: str, client: LLMClient | None, use_cache: bool = True) -> dict`, which returns:
+  ```
+  {"company", "summary": str, "products": [str], "values": [str], "tech": [str],
+   "sources": [url], "fetched_at": iso8601, "used_llm": bool}
+  ```
+  - It runs three queries: `"<company>"`, `"<company> engineering tech stack"` and `"<company> careers culture values"`. It takes the Wikipedia summary and the text of the top 3 distinct result pages (skipping linkedin.com, glassdoor.* and indeed.*, which block bots).
+  - **With an LLM:** a JSON prompt asks it to summarize only what the sources say, and caps summary at 120 words.
+  - **Without one:** the summary is the Wikipedia extract or the first snippets, and `tech` comes from `keywords.find_skills` over the collected text.
+  - Results are cached in `paths.data_dir()/research/<safe_name(company)>.json` for 7 days.
+  - It never raises. With no network it returns an empty summary and `sources: []`.
+- `research.about_text(r: dict) -> str`: a single text block (summary + products + values + "Tech mentioned: …") that is passed as `about` to `tailor.tailor`. **The company's tech only boosts ranking and wording of skills the user already has. It is never added as a skill** (the fact guard stays as it is).
+- `generate.build_tailored(...)`: when `research=True` and the user's `about` is empty, it calls `research_company` and stores `research.json` in the run folder. A user-typed `about` always wins.
+- CLI: `python -m resume_builder research --company "X" --role "Y"` prints the JSON.
+- **For Task 6:**
+  - `POST /api/research` takes `{company, role}` and returns `{"job"}`. The job result is the research dict.
+  - `POST /api/tailor` accepts `research: bool` (default true).
+- **For Task 7:**
+  - The Tailor tab gets a "Research the company on the web" checkbox, on by default, and a "Research now" button. The button fills an editable "About the company" box and shows source links.
+  - The result view shows the research summary used.
+
+- [ ] **Step 1: Write failing tests**
+  - `test_search_parses_results_and_unwraps_redirect`
+  - `test_search_network_error_returns_empty`
+  - `test_fetch_text_strips_scripts_and_caps_length`
+  - `test_fetch_text_rejects_file_scheme`
+  - `test_research_without_llm_uses_wiki_and_skills`
+  - `test_research_with_fake_llm_parses_json`
+  - `test_research_cache_hit_skips_network`
+  - `test_research_skips_linkedin_glassdoor`
+  - `test_tailor_does_not_add_company_tech_as_skill`: research says "Kubernetes" and the profile doesn't have it, so the output skills have no Kubernetes.
+  - `test_user_about_overrides_research`
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3: Implement** with stdlib only (`urllib`, `html.parser`). Send a generic User-Agent: `Mozilla/5.0 (compatible; ResumeBuilder/0.1)`.
+- [ ] **Step 4:** Run. Expected: PASS.
+- [ ] **Step 5:** Commit `feat: company web research for tailoring`.

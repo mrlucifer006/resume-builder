@@ -172,3 +172,13 @@ Adding it to biosite's ignore list instead takes a one-word change in `biosite/a
 
 ## Left to the builder
 UI look (plain, clean, light/dark), exact LLM prompts for resume import, Tectonic release version pin, module-level refactor details.
+
+## Addendum (2026-11-26): company web research
+The user asked for the app to search the web for the company and tailor the resume to it.
+- Keyless search uses DuckDuckGo HTML, the Wikipedia summary and the top pages. An LLM summary is used when one is available.
+- The result feeds the existing "about company" input.
+- Company tech never becomes a user skill.
+- It is on by default and can be switched off per run.
+- Only the company name and role leave the machine.
+
+See plan Task 4b.
