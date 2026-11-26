@@ -82,6 +82,11 @@ class TestServer(unittest.TestCase):
         data = json.loads(body.decode("utf-8"))
         self.assertEqual(data, {"app": "resume-builder", "version": __version__})
 
+    def test_index_served_and_has_wizard(self):
+        status, _, body = _request(f"{self.base}/")
+        self.assertEqual(status, 200)
+        self.assertIn('id="wizard"', body.decode("utf-8"))
+
     def test_settings_masks_key_and_keeps_on_masked_post(self):
         from resume_builder import settings
 

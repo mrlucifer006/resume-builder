@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --border: #d8dee6;
+    --border-strong: #b6c0ce;
+    --text: #18202c;
+    --muted: #526071;
+    --dim: #738296;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-contrast: #ffffff;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --green: #15803d;
+    --green-soft: rgba(21, 128, 61, 0.12);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.12);
+    --red: #b91c1c;
+    --red-soft: rgba(185, 28, 28, 0.1);
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --radius: 8px;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color-scheme: light dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1217;
+      --surface: #171b22;
+      --surface-2: #1e242d;
+      --border: #2c3543;
+      --border-strong: #404c5e;
+      --text: #eef2f6;
+      --muted: #b0bccb;
+      --dim: #7f8da0;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-contrast: #0b1220;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    max-width: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  a { color: var(--accent); }
+
+  .hidden { display: none !important; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .brand small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--dim);
+  }
+
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--font-mono);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .pill.ok { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .pill.warn { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+  .pill.err { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 16px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 14px 10px 32px; }
+    .card { padding: 14px 12px; }
+  }
+
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card h3 {
+    margin: 16px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .muted { color: var(--muted); font-size: 13.5px; }
+  .dim { color: var(--dim); font-size: 12.5px; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Tabs & Stepper */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+
+  .tab-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 780px) {
+    .stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 440px) {
+    .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .step-pill .step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+  }
+
+  .step-pill.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .step-pill.active .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .step-pill.done .step-num {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* Forms */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .grid-2 > *, .grid-3 > * { min-width: 0; }
+
+  @media (max-width: 680px) {
+    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .field { margin-bottom: 12px; }
+
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  input[type="password"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+  }
+
+  textarea {
+    min-height: 76px;
+    resize: vertical;
+  }
+
+  textarea.jd-box {
+    min-height: 190px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .checkbox-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  .checkbox-row input[type="checkbox"],
+  .checkbox-row input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--accent-contrast);
+  }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-danger { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .skill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .skill-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .skill-row input {
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .btn-icon-remove {
+    padding: 5px 9px;
+    font-size: 12px;
+    line-height: 1.2;
+    min-width: 28px;
+  }
+
+  .llm-test-status {
+    font-size: 12.5px;
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .wizard-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Alerts & Spinners */
+  .alert {
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    margin-top: 10px;
+    font-size: 13.5px;
+  }
+
+  .alert-err { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+  .alert-warn { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+  .alert-ok { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .alert-info { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--green);
+    background: var(--green-soft);
+    margin-bottom: 14px;
+    font-size: 13.5px;
+  }
+
+  .spinner-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Requirements & Rows */
+  .req-row, .list-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    margin-bottom: 8px;
+  }
+
+  .item-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .item-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .dropzone {
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .dropzone.dragover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .code-box {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .radio-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .radio-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Tailor layout */
+  .tailor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .tailor-layout > * { min-width: 0; }
+
+  @media (max-width: 900px) {
+    .tailor-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .score-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .score-hero > * { min-width: 0; max-width: 100%; }
+
+  .score-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .score-ring {
+    width: 84px;
+    height: 84px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .score-ring svg {
+    width: 84px;
+    height: 84px;
+    transform: rotate(-90deg);
+  }
+
+  .score-ring-bg {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 8;
+  }
+
+  .score-ring-fg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s ease;
+  }
+
+  .score-ring-fg.ok { stroke: var(--green); }
+  .score-ring-fg.warn { stroke: var(--amber); }
+  .score-ring-fg.err { stroke: var(--red); }
+
+  .score-ring-val {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .breakdown-row { margin-bottom: 10px; }
+
+  .breakdown-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-family: var(--font-mono);
+    margin-bottom: 3px;
+  }
+
+  .bar-track {
+    height: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .chip.matched { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .chip.supported { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+  .chip.unsupported { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+  .source-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+    max-width: 100%;
+  }
+
+  .source-link {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    text-decoration: none;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .pdf-frame {
+    width: 100%;
+    height: 760px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+  }
+
+  @media (max-width: 600px) {
+    .pdf-frame { height: 500px; }
+  }
+
+  .run-item {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+  }
+
+  .run-item:last-child { border-bottom: 0; padding-bottom: 0; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">RB</div>
+        <div>
+          <h1>Resume Builder</h1>
+          <small>Localhost Workspace &middot; 127.0.0.1</small>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill" id="pillTectonic">Tectonic: checking...</span>
+        <span class="pill" id="pillLlm">AI: checking...</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="eventsBanner" class="banner hidden">
+      <span id="eventsBannerText"></span>
+      <button type="button" class="btn btn-sm" id="dismissEventsBtn">Dismiss</button>
+    </div>
+
+    <!-- First-run Setup Wizard -->
+    <section id="wizard" class="hidden">
+      <div class="stepper" id="wizardStepper"></div>
+
+      <!-- Step 1: Requirements -->
+      <div class="card wizard-step hidden" data-step="1">
+        <h2>1. System Requirements</h2>
+        <p class="muted">Check that Python, required packages, and Tectonic (LaTeX PDF compiler) are ready.</p>
+        <div id="wizReqLoopNotice" class="alert alert-info hidden">
+          Ollama was selected as your AI engine. Check or install Ollama below, then return to Step 2 to choose your model.
+        </div>
+        <div id="wizReqList">Loading requirements...</div>
+        <div id="wizReqSpinner" class="spinner-box hidden">
+          <div class="spinner"></div>
+          <span id="wizReqSpinnerText">Installing... 0s</span>
+        </div>
+        <div id="wizReqMsg"></div>
+        <div class="wizard-nav">
+          <button type="button" class="btn" id="wizReqRecheckBtn">Re-check</button>
+          <div class="btn-row">
+            <button type="button" class="btn hidden" id="wizReqBackTo2Btn">Back to AI Engine (Step 2)</button>
+            <button type="button" class="btn btn-primary" id="wizStep1NextBtn">Next: AI Engine</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: AI Engine -->
+      <div class="card wizard-step hidden" data-step="2">
+        <h2>2. AI Engine</h2>
+        <p class="muted">Choose a local Ollama model, a cloud LLM provider, or keyword-only mode (no AI).</p>
+        <div id="wizLlmEditor"></div>
+        <div id="wizStep2Error"></div>
+        <div class="wizard-nav">
+          <button type="button" class="btn" data-wiz-goto="1">Back</button>
+          <div class="btn-row">
+            <button type="button" class="btn hidden" id="wizLoopReqBtn">Check Ollama in Step 1</button>
+            <button type="button" class="btn btn-primary" id="wizStep2NextBtn">Save &amp; Next: Your Resume</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Resume Import & Profile -->
+      <div class="card wizard-step hidden" data-step="3">
+        <h2>3. Your Resume &amp; Profile</h2>
+        <p class="muted">Upload an existing PDF resume to prefill your profile, or fill in the form manually below.</p>
+        <div id="wizImportZone"></div>
+        <div id="wizProfileEditor" style="margin-top: 16px;"></div>
+        <div id="wizStep3Error"></div>
+        <div class="wizard-nav">
+          <button type="button" class="btn" data-wiz-goto="2">Back</button>
+          <div class="btn-row">
+            <button type="button" class="btn" id="wizSaveProfileBtn">Save Profile</button>
+            <button type="button" class="btn btn-primary" id="wizStep3NextBtn">Save &amp; Next: Certificates</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Certificates Folder -->
+      <div class="card wizard-step hidden" data-step="4">
+        <h2>4. Certificates Folder</h2>
+        <p class="muted">Put all your certificates (images or PDFs) in one folder. New files you add later are picked up automatically.</p>
+        <div class="field">
+          <label for="wizCertDir">Certificates folder path</label>
+          <div class="btn-row">
+            <input type="text" id="wizCertDir" placeholder="/path/to/Certificates" style="flex:1; min-width: min(220px, 100%);">
+            <button type="button" class="btn" id="wizCheckCertsBtn">Check</button>
+          </div>
+        </div>
+        <div id="wizCertCheckResult"></div>
+        <details style="margin-top: 10px;">
+          <summary class="muted" style="cursor:pointer;">OS hint: example folder paths</summary>
+          <div class="code-box" style="margin-top: 6px;">Linux / macOS: /home/yourname/Documents/Certificates
+Windows:       C:\Users\YourName\Documents\Certificates</div>
+        </details>
+        <div id="wizStep4Error"></div>
+        <div class="wizard-nav">
+          <button type="button" class="btn" data-wiz-goto="3">Back</button>
+          <button type="button" class="btn btn-primary" id="wizStep4NextBtn">Save &amp; Next: Projects</button>
+        </div>
+      </div>
+
+      <!-- Step 5: Projects Folder -->
+      <div class="card wizard-step hidden" data-step="5">
+        <h2>5. Projects Folder (Optional)</h2>
+        <p class="muted">Make one folder that holds a sub-folder for each project you want on your resume (a README helps). New sub-folders are added automatically.</p>
+        <div class="field">
+          <label for="wizProjectsDir">Projects folder path</label>
+          <div class="btn-row">
+            <input type="text" id="wizProjectsDir" placeholder="/path/to/Projects" style="flex:1; min-width: min(220px, 100%);">
+            <button type="button" class="btn" id="wizCheckProjectsBtn">Check</button>
+          </div>
+        </div>
+        <div id="wizProjectsCheckResult"></div>
+        <div id="wizDetectedProjects" style="margin-top: 10px;"></div>
+        <div id="wizStep5Error"></div>
+        <div class="wizard-nav">
+          <button type="button" class="btn" data-wiz-goto="4">Back</button>
+          <div class="btn-row">
+            <button type="button" class="btn" id="wizSkipProjectsBtn">Skip</button>
+            <button type="button" class="btn btn-primary" id="wizStep5NextBtn">Save &amp; Next: Finish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 6: Finish -->
+      <div class="card wizard-step hidden" data-step="6">
+        <h2>6. Finish &amp; Build Master Resume</h2>
+        <p class="muted">Review your setup summary and build your initial master resume PDF.</p>
+        <div id="wizSummaryBox"></div>
+        <div class="field" style="margin-top: 12px;">
+          <label for="wizOutputDir">Output folder where resumes will be saved (blank = default ~/Documents/Resume Builder)</label>
+          <input type="text" id="wizOutputDir" placeholder="~/Documents/Resume Builder">
+        </div>
+        <div id="wizFinishSpinner" class="spinner-box hidden">
+          <div class="spinner"></div>
+          <span id="wizFinishSpinnerText">Building master resume... 0s</span>
+        </div>
+        <div id="wizStep6Error"></div>
+        <div class="wizard-nav">
+          <button type="button" class="btn" data-wiz-goto="5">Back</button>
+          <button type="button" class="btn btn-primary" id="wizBuildFinishBtn">Build my resume</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Application -->
+    <section id="app" class="hidden">
+      <nav class="tabs" id="appTabs">
+        <button type="button" class="tab-btn active" data-tab="tailor">Tailor</button>
+        <button type="button" class="tab-btn" data-tab="master">Master resume</button>
+        <button type="button" class="tab-btn" data-tab="profile">Profile</button>
+        <button type="button" class="tab-btn" data-tab="settings">Settings</button>
+      </nav>
+
+      <!-- Tab 1: Tailor -->
+      <div class="tab-panel" data-tab-panel="tailor">
+        <div class="tailor-layout">
+          <div>
+            <section class="card">
+              <h2>Tailor Resume to Job Description</h2>
+              <form id="tailorForm">
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="tailorCompany">Company *</label>
+                    <input type="text" id="tailorCompany" maxlength="120" required placeholder="e.g. Acme Corp">
+                  </div>
+                  <div class="field">
+                    <label for="tailorRole">Role *</label>
+                    <input type="text" id="tailorRole" maxlength="120" required placeholder="e.g. Backend Engineer">
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                    <label class="checkbox-row" for="useResearch">
+                      <input type="checkbox" id="useResearch" checked>
+                      <span>Research the company on the web</span>
+                    </label>
+                    <button type="button" class="btn btn-sm" id="researchNowBtn">Research now</button>
+                  </div>
+                  <div id="researchSpinner" class="spinner-box hidden" style="margin-bottom:8px;">
+                    <div class="spinner"></div>
+                    <span id="researchSpinnerText">Researching company... 0s</span>
+                  </div>
+                  <div id="researchError"></div>
+                  <label for="tailorAbout">About the company (optional, editable)</label>
+                  <textarea id="tailorAbout" maxlength="10000" placeholder="Click 'Research now' to fill from web sources, or type notes about the company..."></textarea>
+                  <div id="researchSourcesWrap" class="hidden">
+                    <span class="dim">Sources:</span>
+                    <div class="source-links" id="researchSources"></div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="tailorJd">Job Description *</label>
+                  <textarea id="tailorJd" class="jd-box" maxlength="30000" required placeholder="Paste the full job description (minimum 50 characters)..."></textarea>
+                </div>
+
+                <div class="btn-row" style="justify-content:flex-end;">
+                  <button type="submit" class="btn btn-primary" id="tailorSubmitBtn">Generate Tailored Resume</button>
+                </div>
+              </form>
+
+              <div id="tailorSpinner" class="spinner-box hidden">
+                <div class="spinner"></div>
+                <span id="tailorSpinnerText">Tailoring resume and compiling PDF... 0s</span>
+              </div>
+              <div id="tailorError"></div>
+            </section>
+
+            <section class="card hidden" id="resultsCard">
+              <h2>ATS Match &amp; Output</h2>
+              <div class="score-hero">
+                <div class="score-ring-wrap">
+                  <div class="score-ring">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                      <circle class="score-ring-bg" cx="50" cy="50" r="42"></circle>
+                      <circle class="score-ring-fg" id="scoreRingFg" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+                    </svg>
+                    <div class="score-ring-val" id="scoreRingVal">--</div>
+                  </div>
+                  <div>
+                    <div class="dim">ATS Match Score</div>
+                    <div id="scorePagesInfo" class="muted"></div>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <a id="openTailorPdfBtn" class="btn btn-primary" target="_blank" rel="noopener">Open PDF</a>
+                  <a id="downloadTailorTexBtn" class="btn" download="resume.tex">Download .tex</a>
+                  <a id="openTailorAtsBtn" class="btn" target="_blank" rel="noopener">ATS JSON</a>
+                </div>
+              </div>
+
+              <div class="code-box" id="tailorFolderBox"></div>
+
+              <div id="resultResearchBox" class="hidden">
+                <h3>Company Research Used</h3>
+                <div class="item-card" id="resultResearchBody"></div>
+              </div>
+
+              <h3>Score Breakdown</h3>
+              <div id="breakdownContainer"></div>
+
+              <h3>Matched Keywords</h3>
+              <div class="chips" id="matchedChips"></div>
+
+              <h3>You have these, add them</h3>
+              <div class="chips" id="missingSupportedChips"></div>
+
+              <h3>Not in your profile</h3>
+              <div class="chips" id="missingUnsupportedChips"></div>
+
+              <h3>Suggestions</h3>
+              <ul id="suggestionsList" style="padding-left:18px; margin:6px 0;"></ul>
+
+              <p class="dim" id="atsDisclaimer" style="margin-top:10px;"></p>
+            </section>
+          </div>
+
+          <aside>
+            <section class="card">
+              <h2>Recent Runs</h2>
+              <div id="runsList" class="muted">Loading recent runs...</div>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Tab 2: Master Resume -->
+      <div class="tab-panel hidden" data-tab-panel="master">
+        <section class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <h2 style="margin:0; border:0; padding:0;">Master Resume</h2>
+            <div class="btn-row">
+              <a href="/files/master" target="_blank" rel="noopener" class="btn">Open PDF</a>
+              <a href="/files/master?download=1" download="RESUME.pdf" class="btn">Download PDF</a>
+              <button type="button" class="btn btn-primary" id="rebuildMasterBtn">Rebuild Master Resume</button>
+            </div>
+          </div>
+          <div id="masterSpinner" class="spinner-box hidden" style="margin-bottom:10px;">
+            <div class="spinner"></div>
+            <span id="masterSpinnerText">Building master resume... 0s</span>
+          </div>
+          <div id="masterMsg"></div>
+          <div id="masterViewerWrap" style="margin-top:10px;">
+            <iframe id="masterPdfFrame" class="pdf-frame" title="Master Resume PDF"></iframe>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tab 3: Profile -->
+      <div class="tab-panel hidden" data-tab-panel="profile">
+        <section class="card">
+          <h2>Re-import from PDF (Optional)</h2>
+          <div id="tabImportZone"></div>
+        </section>
+
+        <section class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <h2 style="margin:0; border:0; padding:0;">Profile Editor</h2>
+            <button type="button" class="btn btn-primary" id="tabSaveProfileBtn">Save Profile</button>
+          </div>
+          <div id="tabProfileMsg"></div>
+          <div id="tabProfileEditor"></div>
+        </section>
+
+        <section class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <h2 style="margin:0; border:0; padding:0;">Detected Folder Projects</h2>
+            <button type="button" class="btn btn-primary" id="tabSaveProjectsBtn">Save Projects</button>
+          </div>
+          <div id="tabProjectsMsg"></div>
+          <div id="tabProjectsList">Loading projects...</div>
+        </section>
+
+        <section class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <h2 style="margin:0; border:0; padding:0;">Certificates</h2>
+            <button type="button" class="btn btn-primary" id="tabSaveCertsBtn">Save Certificate Edits</button>
+          </div>
+          <div id="tabCertsMsg"></div>
+          <div id="tabCertsList">Loading certificates...</div>
+        </section>
+      </div>
+
+      <!-- Tab 4: Settings -->
+      <div class="tab-panel hidden" data-tab-panel="settings">
+        <section class="card">
+          <h2>Folders &amp; General Settings</h2>
+          <div class="field">
+            <label for="setCertDir">Certificates folder</label>
+            <div class="btn-row">
+              <input type="text" id="setCertDir" style="flex:1; min-width: min(220px, 100%);">
+              <button type="button" class="btn" id="setCheckCertsBtn">Check</button>
+            </div>
+            <div id="setCertCheckResult"></div>
+          </div>
+
+          <div class="field">
+            <label for="setProjectsDir">Projects folder</label>
+            <div class="btn-row">
+              <input type="text" id="setProjectsDir" style="flex:1; min-width: min(220px, 100%);">
+              <button type="button" class="btn" id="setCheckProjectsBtn">Check</button>
+            </div>
+            <div id="setProjectsCheckResult"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="setOutputDir">Output directory (blank = default ~/Documents/Resume Builder)</label>
+              <input type="text" id="setOutputDir" placeholder="~/Documents/Resume Builder">
+            </div>
+            <div class="field">
+              <label for="setPort">Server port (requires restart to take effect)</label>
+              <input type="number" id="setPort" min="1" max="65535" value="2006">
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>AI Engine</h2>
+          <div id="setLlmEditor"></div>
+        </section>
+
+        <section class="card">
+          <h2>Requirements &amp; Setup</h2>
+          <div id="setReqList"></div>
+          <div id="setReqSpinner" class="spinner-box hidden">
+            <div class="spinner"></div>
+            <span id="setReqSpinnerText">Installing... 0s</span>
+          </div>
+          <div id="setReqMsg"></div>
+          <div class="btn-row" style="justify-content:space-between; margin-top:14px;">
+            <button type="button" class="btn" id="rerunWizardBtn">Open Setup Wizard</button>
+            <button type="button" class="btn btn-primary" id="saveAllSettingsBtn">Save Settings</button>
+          </div>
+          <div id="saveSettingsMsg"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PROVIDERS = [
+    { id: "ollama", label: "Ollama (local)", base_url: "http://localhost:11434", model: "qwen3.5:4b", needsKey: false },
+    { id: "openai", label: "OpenAI", base_url: "https://api.openai.com/v1", model: "gpt-4.1-mini", needsKey: true },
+    { id: "groq", label: "Groq", base_url: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile", needsKey: true },
+    { id: "openrouter", label: "OpenRouter", base_url: "https://openrouter.ai/api/v1", model: "openai/gpt-4.1-mini", needsKey: true },
+    { id: "anthropic", label: "Anthropic", base_url: "https://api.anthropic.com", model: "claude-haiku-4-5", needsKey: true },
+    { id: "gemini", label: "Google Gemini", base_url: "https://generativelanguage.googleapis.com", model: "gemini-2.5-flash", needsKey: true },
+    { id: "custom", label: "Custom (OpenAI-compatible)", base_url: "", model: "", needsKey: true },
+    { id: "none", label: "None (Keyword-only mode)", base_url: "", model: "", needsKey: false }
+  ];
+
+  var WIZARD_STEPS = [
+    { num: 1, label: "Requirements" },
+    { num: 2, label: "AI engine" },
+    { num: 3, label: "Your resume" },
+    { num: 4, label: "Certificates" },
+    { num: 5, label: "Projects" },
+    { num: 6, label: "Finish" }
+  ];
+
+  var state = {
+    settings: null,
+    requirements: null,
+    profile: null,
+    projects: [],
+    certificates: [],
+    wizardStep: 1,
+    cameFromStep2: false,
+    eventsTimer: null,
+    activeTab: "tailor"
+  };
+
+  function providerMeta(id) {
+    for (var i = 0; i < PROVIDERS.length; i++) {
+      if (PROVIDERS[i].id === id) return PROVIDERS[i];
+    }
+    return PROVIDERS[PROVIDERS.length - 1];
+  }
+
+  function clearEl(el) {
+    while (el && el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "class") node.className = attrs[k];
+        else if (k === "text") node.textContent = attrs[k];
+        else if (k === "html") node.innerHTML = attrs[k];
+        else if (k.indexOf("on") === 0 && typeof attrs[k] === "function") {
+          node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+        } else if (attrs[k] !== null && attrs[k] !== undefined) {
+          node.setAttribute(k, String(attrs[k]));
+        }
+      });
+    }
+    if (children !== undefined && children !== null) {
+      if (Array.isArray(children)) {
+        children.forEach(function (c) {
+          if (c !== null && c !== undefined) {
+            node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+          }
+        });
+      } else if (typeof children === "string") {
+        node.textContent = children;
+      } else {
+        node.appendChild(children);
+      }
+    }
+    return node;
+  }
+
+  function showAlert(container, message, kind) {
+    clearEl(container);
+    if (!message) return;
+    container.appendChild(el("div", { class: "alert alert-" + (kind || "info"), text: message }));
+  }
+
+  function isSafeHttpUrl(url) {
+    return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+  }
+
+  function apiJson(url, method, body) {
+    var opts = { method: method || "GET", headers: {} };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(url, opts).then(function (resp) {
+      return resp.text().then(function (txt) {
+        var data = {};
+        if (txt) {
+          try { data = JSON.parse(txt); } catch (e) { data = { error: txt }; }
+        }
+        if (!resp.ok) {
+          throw new Error((data && data.error) || ("HTTP " + resp.status));
+        }
+        return data;
+      });
+    });
+  }
+
+  function formatJobProgress(progress) {
+    if (!progress || typeof progress !== "object") return "";
+    if (progress.status === "downloading") {
+      if (progress.percent !== null && progress.percent !== undefined) {
+        return "downloading " + progress.percent + "%";
+      }
+      if (progress.downloaded) {
+        return "downloaded " + Math.round(progress.downloaded / 1024) + " KB";
+      }
+    }
+    if (progress.total && progress.completed !== undefined) {
+      var pct = Math.round((Number(progress.completed) / Number(progress.total)) * 100);
+      return (progress.status || "working") + " " + pct + "%";
+    }
+    if (progress.status) return String(progress.status);
+    return "";
+  }
+
+  function pollJob(jobId, opts) {
+    var spinnerEl = opts && opts.spinnerEl;
+    var textEl = opts && opts.textEl;
+    var baseLabel = (opts && opts.label) || "Working...";
+    var startTs = Date.now();
+    var pollTimer = null;
+    var tickTimer = null;
+    var settled = false;
+    var lastProgressText = "";
+    var lastServerElapsed = 0;
+
+    function updateText() {
+      if (!textEl || settled) return;
+      var localElapsed = Math.floor((Date.now() - startTs) / 1000);
+      var secs = Math.max(localElapsed, Math.floor(lastServerElapsed));
+      var suffix = lastProgressText ? (" (" + lastProgressText + ")") : "";
+      textEl.textContent = baseLabel + suffix + " " + secs + "s";
+    }
+
+    if (spinnerEl) spinnerEl.classList.remove("hidden");
+    updateText();
+    tickTimer = setInterval(updateText, 250);
+
+    return new Promise(function (resolve, reject) {
+      function finish(fn, val) {
+        if (settled) return;
+        settled = true;
+        if (pollTimer) clearTimeout(pollTimer);
+        if (tickTimer) clearInterval(tickTimer);
+        if (spinnerEl) spinnerEl.classList.add("hidden");
+        fn(val);
+      }
+
+      function check() {
+        if (settled) return;
+        apiJson("/api/jobs/" + encodeURIComponent(jobId), "GET")
+          .then(function (data) {
+            if (settled) return;
+            if (typeof data.elapsed === "number") lastServerElapsed = data.elapsed;
+            lastProgressText = formatJobProgress(data.progress);
+            updateText();
+            if (data.status === "done") {
+              finish(resolve, data.result);
+            } else if (data.status === "error") {
+              finish(reject, new Error(data.error || "Background job failed"));
+            } else {
+              pollTimer = setTimeout(check, 1500);
+            }
+          })
+          .catch(function (err) {
+            finish(reject, err);
+          });
+      }
+
+      check();
+    });
+  }
+
+  function updateHeaderPills() {
+    var pillTec = document.getElementById("pillTectonic");
+    var pillLlm = document.getElementById("pillLlm");
+    var req = state.requirements;
+    var cfg = state.settings;
+
+    if (req && req.tectonic) {
+      if (req.tectonic.ok) {
+        pillTec.className = "pill ok";
+        pillTec.textContent = "Tectonic: ready";
+      } else {
+        pillTec.className = "pill warn";
+        pillTec.textContent = "Tectonic: missing";
+      }
+    }
+
+    var llm = (cfg && cfg.llm) || {};
+    var prov = llm.provider || "none";
+    if (prov === "none") {
+      pillLlm.className = "pill";
+      pillLlm.textContent = "AI: keyword-only";
+    } else if (prov === "ollama") {
+      var running = req && req.ollama && req.ollama.running;
+      pillLlm.className = "pill " + (running ? "ok" : "warn");
+      pillLlm.textContent = "AI: ollama (" + (llm.model || "default") + ")";
+    } else {
+      pillLlm.className = "pill ok";
+      pillLlm.textContent = "AI: " + prov + (llm.model ? " (" + llm.model + ")" : "");
+    }
+  }
+
+  function emptyProfileClient() {
+    return {
+      contact: { name: "", headline: "", email: "", phone: "", location: "", linkedin: "", github: "", website: "" },
+      summary: "",
+      education: [],
+      skills: [],
+      experience: [],
+      projects: [],
+      leadership: [],
+      achievements: [],
+      certificates: [],
+      certificate_titles: {},
+      hidden_certificates: []
+    };
+  }
+
+  function cloneData(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  /* ---------------- Requirements Renderer ---------------- */
+  function renderRequirementsInto(listEl, spinnerEl, textEl, msgEl, showOllamaAlways) {
+    var req = state.requirements;
+    clearEl(listEl);
+    if (!req) {
+      listEl.textContent = "Loading...";
+      return;
+    }
+
+    function addRow(title, ok, detail, actionNode) {
+      var badge = el("span", { class: "pill " + (ok ? "ok" : "warn"), text: ok ? "OK" : "Missing" });
+      var left = el("div", null, [
+        el("div", { style: "font-weight:600;", text: title }),
+        el("div", { class: "dim mono", text: detail })
+      ]);
+      var right = el("div", { class: "btn-row" }, [badge, actionNode || null]);
+      listEl.appendChild(el("div", { class: "req-row" }, [left, right]));
+    }
+
+    addRow(
+      "Python >= 3.10",
+      !!(req.python && req.python.ok),
+      "Version " + ((req.python && req.python.version) || "unknown") + " (" + (req.os || "unknown") + ")"
+    );
+
+    var pkgs = req.packages || {};
+    var pkgOk = !!(pkgs.jinja2 && pkgs.pypdf);
+    addRow(
+      "Python Packages",
+      pkgOk,
+      "jinja2: " + (pkgs.jinja2 ? "installed" : "missing") + ", pypdf: " + (pkgs.pypdf ? "installed" : "missing")
+    );
+
+    var tec = req.tectonic || {};
+    var tecBtn = null;
+    if (!tec.ok) {
+      tecBtn = el("button", {
+        type: "button",
+        class: "btn btn-sm btn-primary",
+        text: "Install Tectonic",
+        onclick: function () {
+          showAlert(msgEl, "", "info");
+          tecBtn.disabled = true;
+          apiJson("/api/requirements/install", "POST", { what: "tectonic" })
+            .then(function (res) {
+              return pollJob(res.job, {
+                spinnerEl: spinnerEl,
+                textEl: textEl,
+                label: "Installing Tectonic"
+              });
+            })
+            .then(function () {
+              return refreshRequirements();
+            })
+            .then(function () {
+              showAlert(msgEl, "Tectonic installed successfully.", "ok");
+            })
+            .catch(function (err) {
+              tecBtn.disabled = false;
+              showAlert(msgEl, "Tectonic install failed: " + err.message, "err");
+            });
+        }
+      });
+    }
+    addRow(
+      "Tectonic (LaTeX PDF compiler)",
+      !!tec.ok,
+      tec.ok ? ("Path: " + tec.path) : "Not found on PATH or in app bin dir",
+      tecBtn
+    );
+
+    var ollama = req.ollama || {};
+    var needOllama = !!ollama.needed || !!showOllamaAlways;
+    if (needOllama) {
+      var oOk = !!(ollama.installed && ollama.running);
+      var oDetail = ollama.installed
+        ? (ollama.running ? ("Running (" + (ollama.models || []).length + " model(s))") : "Installed, but Ollama service is not running")
+        : "Not installed";
+      var oBtn = null;
+      if (!ollama.installed) {
+        oBtn = el("button", {
+          type: "button",
+          class: "btn btn-sm btn-primary",
+          text: "Install Ollama",
+          onclick: function () {
+            showAlert(msgEl, "", "info");
+            oBtn.disabled = true;
+            apiJson("/api/requirements/install", "POST", { what: "ollama" })
+              .then(function (res) {
+                return pollJob(res.job, {
+                  spinnerEl: spinnerEl,
+                  textEl: textEl,
+                  label: "Checking Ollama install"
+                });
+              })
+              .then(function (result) {
+                clearEl(msgEl);
+                if (result && result.manual_command) {
+                  var cmdBox = el("div", { class: "alert alert-info" }, [
+                    el("div", { text: "Run this command in your terminal to install Ollama, then click Re-check:" }),
+                    el("div", { class: "code-box", style: "margin-top:6px;", text: result.manual_command }),
+                    el("div", { class: "btn-row", style: "margin-top:8px;" }, [
+                      el("button", {
+                        type: "button",
+                        class: "btn btn-sm",
+                        text: "Copy command",
+                        onclick: function () {
+                          if (navigator.clipboard) navigator.clipboard.writeText(result.manual_command);
+                        }
+                      }),
+                      result.url ? el("a", { href: result.url, target: "_blank", rel: "noopener", class: "btn btn-sm", text: "Ollama Download Page" }) : null
+                    ])
+                  ]);
+                  msgEl.appendChild(cmdBox);
+                } else if (result && result.started) {
+                  showAlert(msgEl, "Ollama installer finished. Click Re-check to verify.", "ok");
+                } else if (result && result.url) {
+                  var dlBox = el("div", { class: "alert alert-info" }, [
+                    el("span", { text: "Download and install Ollama from: " }),
+                    el("a", { href: result.url, target: "_blank", rel: "noopener", text: result.url })
+                  ]);
+                  msgEl.appendChild(dlBox);
+                }
+                oBtn.disabled = false;
+                return refreshRequirements();
+              })
+              .catch(function (err) {
+                oBtn.disabled = false;
+                showAlert(msgEl, "Ollama install error: " + err.message, "err");
+              });
+          }
+        });
+      }
+      addRow("Ollama (local AI engine)", oOk, oDetail, oBtn);
+    }
+  }
+
+  /* ---------------- PDF Import Dropzone ---------------- */
+  function mountImportZone(container, onImported) {
+    clearEl(container);
+    var fileInput = el("input", { type: "file", accept: ".pdf,application/pdf", class: "hidden" });
+    var dropzone = el("div", { class: "dropzone" }, [
+      el("div", { style: "font-weight:600;", text: "Drop your resume PDF here, or click to browse" }),
+      el("div", { class: "dim", text: "PDF up to 10 MB. Parsed locally or with your configured AI engine." })
+    ]);
+    var uploadBtn = el("button", { type: "button", class: "btn btn-primary", text: "Choose & Import PDF" });
+    var spinner = el("div", { class: "spinner-box hidden" }, [
+      el("div", { class: "spinner" }),
+      el("span", { text: "Importing resume... 0s" })
+    ]);
+    var msgBox = el("div");
+    var rawTextWrap = el("details", { class: "hidden", style: "margin-top:10px;" }, [
+      el("summary", { class: "muted", style: "cursor:pointer;", text: "View extracted PDF text" }),
+      el("div", { class: "code-box", style: "margin-top:6px; max-height:240px; overflow:auto;" })
+    ]);
+
+    function handleFile(file) {
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        showAlert(msgBox, "PDF file exceeds the 10 MB limit.", "err");
+        return;
+      }
+      clearEl(msgBox);
+      spinner.classList.remove("hidden");
+      var spinnerText = spinner.querySelector("span");
+      var startTs = Date.now();
+      spinnerText.textContent = "Importing and parsing resume... 0s";
+      var tick = setInterval(function () {
+        spinnerText.textContent = "Importing and parsing resume... " + Math.floor((Date.now() - startTs) / 1000) + "s";
+      }, 500);
+
+      file.arrayBuffer()
+        .then(function (buf) {
+          return fetch("/api/resume/import", {
+            method: "POST",
+            headers: { "Content-Type": "application/pdf" },
+            body: buf
+          });
+        })
+        .then(function (resp) {
+          return resp.text().then(function (txt) {
+            var data = {};
+            try { data = JSON.parse(txt); } catch (e) { data = { error: txt }; }
+            if (!resp.ok) throw new Error((data && data.error) || ("HTTP " + resp.status));
+            return data;
+          });
+        })
+        .then(function (res) {
+          if (res && res.job) {
+            clearInterval(tick);
+            return pollJob(res.job, {
+              spinnerEl: spinner,
+              textEl: spinnerText,
+              label: "Importing resume"
+            });
+          }
+          return res;
+        })
+        .then(function (res) {
+          clearInterval(tick);
+          spinner.classList.add("hidden");
+          if (res.raw_text) {
+            rawTextWrap.classList.remove("hidden");
+            rawTextWrap.querySelector(".code-box").textContent = res.raw_text;
+          } else {
+            rawTextWrap.classList.add("hidden");
+          }
+          if (res.warning === "no_text") {
+            rawTextWrap.open = false;
+            showAlert(msgBox, "Warning (no_text): Could not extract selectable text from this PDF (it may be scanned/image-only). Please fill the manual form below.", "warn");
+          } else if (res.warning === "no_llm") {
+            rawTextWrap.open = true;
+            showAlert(msgBox, "Warning (no_llm): No AI engine is configured or reachable yet. Basic contact details were extracted; review the extracted text below or configure AI in Step 2 and re-import.", "warn");
+          } else {
+            showAlert(msgBox, "Resume imported into the form below. Review and edit any fields before saving.", "ok");
+          }
+          if (res.profile) {
+            onImported(res.profile);
+          }
+        })
+        .catch(function (err) {
+          clearInterval(tick);
+          spinner.classList.add("hidden");
+          showAlert(msgBox, "Resume import failed: " + err.message, "err");
+        });
+    }
+
+    dropzone.addEventListener("click", function () { fileInput.click(); });
+    uploadBtn.addEventListener("click", function () { fileInput.click(); });
+    fileInput.addEventListener("change", function () {
+      if (fileInput.files && fileInput.files[0]) {
+        handleFile(fileInput.files[0]);
+        fileInput.value = "";
+      }
+    });
+    dropzone.addEventListener("dragover", function (e) {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", function () {
+      dropzone.classList.remove("dragover");
+    });
+    dropzone.addEventListener("drop", function (e) {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    container.appendChild(fileInput);
+    container.appendChild(dropzone);
+    container.appendChild(el("div", { class: "btn-row", style: "margin-top:8px;" }, [uploadBtn]));
+    container.appendChild(spinner);
+    container.appendChild(msgBox);
+    container.appendChild(rawTextWrap);
+  }
+
+  /* ---------------- Reusable Profile Editor ---------------- */
+  function createProfileEditor(container) {
+    var draft = emptyProfileClient();
+
+    function linesToList(val) {
+      return String(val || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+
+    function csvToList(val) {
+      return String(val || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+
+    function render() {
+      clearEl(container);
+      var c = draft.contact || {};
+
+      // Contact
+      var contactFields = [
+        ["name", "Full Name *", "text", "Ada Lovelace"],
+        ["headline", "Headline", "text", "Software Engineer"],
+        ["email", "Email", "email", "ada@example.com"],
+        ["phone", "Phone", "text", "+1 555 0100"],
+        ["location", "Location", "text", "San Francisco, CA"],
+        ["linkedin", "LinkedIn URL", "url", "https://linkedin.com/in/..."],
+        ["github", "GitHub URL", "url", "https://github.com/..."],
+        ["website", "Website URL", "url", "https://example.com"]
+      ];
+      var contactGrid = el("div", { class: "grid-2" });
+      contactFields.forEach(function (spec) {
+        var key = spec[0];
+        var inp = el("input", {
+          type: spec[2],
+          value: c[key] || "",
+          placeholder: spec[3]
+        });
+        inp.addEventListener("input", function () {
+          draft.contact[key] = inp.value;
+        });
+        contactGrid.appendChild(el("div", { class: "field" }, [
+          el("label", { text: spec[1] }),
+          inp
+        ]));
+      });
+      container.appendChild(el("h3", { text: "Contact Information" }));
+      container.appendChild(contactGrid);
+
+      // Summary
+      container.appendChild(el("h3", { text: "Professional Summary" }));
+      var summaryTa = el("textarea", { placeholder: "2-3 concise sentences summarizing your background..." });
+      summaryTa.value = draft.summary || "";
+      summaryTa.addEventListener("input", function () { draft.summary = summaryTa.value; });
+      container.appendChild(el("div", { class: "field" }, [summaryTa]));
+
+      // Education
+      container.appendChild(renderArraySection("Education", "education", function () {
+        return { institution: "", location: "", degree: "", period: "", score: "" };
+      }, function (item, idx) {
+        return buildFieldsCard("Education #" + (idx + 1), "education", idx, [
+          { key: "institution", label: "Institution", cols: 2 },
+          { key: "degree", label: "Degree", cols: 2 },
+          { key: "location", label: "Location" },
+          { key: "period", label: "Period (e.g. 2021 - 2025)" },
+          { key: "score", label: "GPA / Score" }
+        ], item);
+      }));
+
+      // Skills (compact list)
+      var skillsHeader = el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-top:16px; margin-bottom:8px; gap:8px; flex-wrap:wrap;" }, [
+        el("h3", { style: "margin:0;", text: "Skills" }),
+        el("button", {
+          type: "button",
+          class: "btn btn-sm",
+          text: "+ Add skill",
+          onclick: function () {
+            draft.skills.push({ name: "", group: "" });
+            render();
+          }
+        })
+      ]);
+      container.appendChild(skillsHeader);
+      if (!draft.skills || !draft.skills.length) {
+        container.appendChild(el("div", { class: "dim", text: "None added yet." }));
+      } else {
+        var skillsList = el("div", { class: "skill-list" });
+        draft.skills.forEach(function (item, idx) {
+          var nameInp = el("input", {
+            type: "text",
+            value: item.name || "",
+            placeholder: "Skill",
+            "aria-label": "Skill"
+          });
+          nameInp.addEventListener("input", function () { item.name = nameInp.value; });
+
+          var groupInp = el("input", {
+            type: "text",
+            value: item.group || "",
+            placeholder: "Group",
+            "aria-label": "Group"
+          });
+          groupInp.addEventListener("input", function () { item.group = groupInp.value; });
+
+          var delBtn = el("button", {
+            type: "button",
+            class: "btn btn-sm btn-danger btn-icon-remove",
+            text: "x",
+            title: "Remove skill",
+            "aria-label": "Remove skill",
+            onclick: function () {
+              draft.skills.splice(idx, 1);
+              render();
+            }
+          });
+
+          skillsList.appendChild(el("div", { class: "skill-row" }, [nameInp, groupInp, delBtn]));
+        });
+        container.appendChild(skillsList);
+      }
+
+      // Experience
+      container.appendChild(renderArraySection("Experience", "experience", function () {
+        return { company: "", role: "", period: "", bullets: [], tech: [] };
+      }, function (item, idx) {
+        return buildFieldsCard("Experience #" + (idx + 1), "experience", idx, [
+          { key: "company", label: "Company" },
+          { key: "role", label: "Role" },
+          { key: "period", label: "Period" },
+          { key: "tech", label: "Tech (comma-separated)", type: "csv" },
+          { key: "bullets", label: "Bullets (one per line)", type: "lines", full: true }
+        ], item);
+      }));
+
+      // Projects (resume-sourced)
+      container.appendChild(renderArraySection("Projects (from Resume)", "projects", function () {
+        return { title: "", description: "", bullets: [], tech_stack: [], url: "", featured: false, include: true, source: "resume", folder: "" };
+      }, function (item, idx) {
+        return buildFieldsCard("Project #" + (idx + 1), "projects", idx, [
+          { key: "title", label: "Project Title" },
+          { key: "url", label: "URL" },
+          { key: "description", label: "Description", type: "textarea", full: true },
+          { key: "tech_stack", label: "Tech Stack (comma-separated)", type: "csv" },
+          { key: "include", label: "Include on resume", type: "bool" },
+          { key: "bullets", label: "Bullets (one per line)", type: "lines", full: true }
+        ], item);
+      }));
+
+      // Leadership
+      container.appendChild(renderArraySection("Leadership", "leadership", function () {
+        return { title: "", role: "", period: "", bullets: [] };
+      }, function (item, idx) {
+        return buildFieldsCard("Leadership #" + (idx + 1), "leadership", idx, [
+          { key: "title", label: "Organization / Title" },
+          { key: "role", label: "Role" },
+          { key: "period", label: "Period" },
+          { key: "bullets", label: "Bullets (one per line)", type: "lines", full: true }
+        ], item);
+      }));
+
+      // Achievements
+      var achHeader = el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-top:16px; margin-bottom:8px;" }, [
+        el("h3", { style: "margin:0;", text: "Achievements" }),
+        el("button", {
+          type: "button",
+          class: "btn btn-sm",
+          text: "+ Add Achievement",
+          onclick: function () {
+            draft.achievements.push("");
+            render();
+          }
+        })
+      ]);
+      container.appendChild(achHeader);
+      if (!draft.achievements.length) {
+        container.appendChild(el("div", { class: "dim", text: "No achievements added." }));
+      } else {
+        draft.achievements.forEach(function (ach, idx) {
+          var inp = el("input", { type: "text", value: ach || "", placeholder: "Achievement..." });
+          inp.addEventListener("input", function () { draft.achievements[idx] = inp.value; });
+          var delBtn = el("button", {
+            type: "button",
+            class: "btn btn-sm btn-danger",
+            text: "Remove",
+            onclick: function () {
+              draft.achievements.splice(idx, 1);
+              render();
+            }
+          });
+          container.appendChild(el("div", { class: "btn-row", style: "margin-bottom:6px;" }, [
+            el("div", { style: "flex:1; min-width:200px;" }, [inp]),
+            delBtn
+          ]));
+        });
+      }
+    }
+
+    function renderArraySection(title, key, makeDefault, renderRow) {
+      var wrap = el("div");
+      wrap.appendChild(el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-top:16px; margin-bottom:8px;" }, [
+        el("h3", { style: "margin:0;", text: title }),
+        el("button", {
+          type: "button",
+          class: "btn btn-sm",
+          text: "+ Add",
+          onclick: function () {
+            draft[key].push(makeDefault());
+            render();
+          }
+        })
+      ]));
+      var arr = draft[key] || [];
+      if (!arr.length) {
+        wrap.appendChild(el("div", { class: "dim", text: "None added yet." }));
+      } else {
+        arr.forEach(function (item, idx) {
+          wrap.appendChild(renderRow(item, idx));
+        });
+      }
+      return wrap;
+    }
+
+    function buildFieldsCard(heading, listKey, idx, fields, item) {
+      var head = el("div", { class: "item-card-head" }, [
+        el("strong", { text: heading }),
+        el("button", {
+          type: "button",
+          class: "btn btn-sm btn-danger",
+          text: "Remove",
+          onclick: function () {
+            draft[listKey].splice(idx, 1);
+            render();
+          }
+        })
+      ]);
+      var grid = el("div", { class: "grid-2" });
+      var fullNodes = [];
+
+      fields.forEach(function (f) {
+        var wrapper = el("div", { class: "field" });
+        if (f.type === "bool") {
+          var cb = el("input", { type: "checkbox" });
+          cb.checked = item[f.key] !== false;
+          cb.addEventListener("change", function () { item[f.key] = cb.checked; });
+          wrapper.appendChild(el("label", { class: "checkbox-row", style: "margin-top:22px;" }, [cb, el("span", { text: f.label })]));
+        } else if (f.type === "lines") {
+          var ta = el("textarea", { placeholder: f.label });
+          ta.value = Array.isArray(item[f.key]) ? item[f.key].join("\n") : "";
+          ta.addEventListener("input", function () { item[f.key] = linesToList(ta.value); });
+          wrapper.appendChild(el("label", { text: f.label }));
+          wrapper.appendChild(ta);
+        } else if (f.type === "textarea") {
+          var ta2 = el("textarea", { placeholder: f.label });
+          ta2.value = item[f.key] || "";
+          ta2.addEventListener("input", function () { item[f.key] = ta2.value; });
+          wrapper.appendChild(el("label", { text: f.label }));
+          wrapper.appendChild(ta2);
+        } else if (f.type === "csv") {
+          var inpCsv = el("input", { type: "text", value: Array.isArray(item[f.key]) ? item[f.key].join(", ") : "" });
+          inpCsv.addEventListener("input", function () { item[f.key] = csvToList(inpCsv.value); });
+          wrapper.appendChild(el("label", { text: f.label }));
+          wrapper.appendChild(inpCsv);
+        } else {
+          var inp = el("input", { type: "text", value: item[f.key] || "" });
+          inp.addEventListener("input", function () { item[f.key] = inp.value; });
+          wrapper.appendChild(el("label", { text: f.label }));
+          wrapper.appendChild(inp);
+        }
+
+        if (f.full) fullNodes.push(wrapper);
+        else grid.appendChild(wrapper);
+      });
+
+      var children = [head, grid].concat(fullNodes);
+      return el("div", { class: "item-card" }, children);
+    }
+
+    return {
+      setProfile: function (prof) {
+        var p = cloneData(prof || emptyProfileClient());
+        var base = emptyProfileClient();
+        draft = Object.assign(base, p);
+        draft.contact = Object.assign(emptyProfileClient().contact, p.contact || {});
+        render();
+      },
+      getProfile: function () {
+        var out = cloneData(draft);
+        // Preserve stored certificate_titles and hidden_certificates from state.profile
+        if (state.profile) {
+          out.certificate_titles = cloneData(state.profile.certificate_titles || {});
+          out.hidden_certificates = cloneData(state.profile.hidden_certificates || []);
+        }
+        return out;
+      }
+    };
+  }
+
+  /* ---------------- Reusable LLM Editor ---------------- */
+  function createLlmEditor(container, opts) {
+    var draft = { provider: "none", model: "", api_key: "", base_url: "" };
+    var ollamaModels = [];
+    var ollamaSelectEl = null;
+
+    function populateOllamaSelect(selectEl, preferredModel) {
+      if (!selectEl) return;
+      clearEl(selectEl);
+      var modelOptions = ollamaModels.slice();
+      var currentModel = preferredModel || draft.model || "qwen3.5:4b";
+      if (currentModel && modelOptions.indexOf(currentModel) === -1) modelOptions.unshift(currentModel);
+      if (modelOptions.indexOf("qwen3.5:4b") === -1) modelOptions.push("qwen3.5:4b");
+      modelOptions.forEach(function (m) {
+        var opt = el("option", { value: m, text: m });
+        if (m === currentModel) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+      draft.model = selectEl.value;
+    }
+
+    function render() {
+      clearEl(container);
+      ollamaSelectEl = null;
+      var meta = providerMeta(draft.provider);
+
+      var radios = el("div", { class: "radio-grid" });
+      PROVIDERS.forEach(function (p) {
+        var checked = draft.provider === p.id;
+        var radio = el("input", { type: "radio", name: (opts && opts.radioName) || "llmProvider", value: p.id });
+        radio.checked = checked;
+        radio.addEventListener("change", function () {
+          if (!radio.checked) return;
+          draft.provider = p.id;
+          var m = providerMeta(p.id);
+          draft.base_url = m.base_url;
+          draft.model = m.model;
+          if (p.id === "none" || p.id === "ollama") draft.api_key = "";
+          render();
+          if (opts && opts.onProviderChange) opts.onProviderChange(draft.provider);
+          if (p.id === "ollama") refreshModels();
+        });
+        radios.appendChild(el("label", { class: "radio-card" + (checked ? " selected" : "") }, [radio, el("span", { text: p.label })]));
+      });
+      container.appendChild(radios);
+
+      var detailBox = el("div");
+      var msgBox = el("div");
+      var spinner = el("div", { class: "spinner-box hidden" }, [
+        el("div", { class: "spinner" }),
+        el("span", { text: "Working... 0s" })
+      ]);
+
+      function refreshModels() {
+        var url = "/api/ollama/models?base_url=" + encodeURIComponent(draft.base_url || "http://localhost:11434");
+        apiJson(url, "GET")
+          .then(function (data) {
+            ollamaModels = (data && data.models) || [];
+            if (ollamaSelectEl) populateOllamaSelect(ollamaSelectEl, draft.model);
+          })
+          .catch(function () {
+            ollamaModels = [];
+          });
+      }
+
+      if (draft.provider === "none") {
+        detailBox.appendChild(el("div", { class: "alert alert-info", text: "Keyword-only mode: no LLM API calls are made. Deterministic keyword matching and regex extraction are used." }));
+      } else if (draft.provider === "ollama") {
+        var baseInp = el("input", { type: "text", value: draft.base_url || meta.base_url, placeholder: "http://localhost:11434" });
+        baseInp.addEventListener("input", function () { draft.base_url = baseInp.value; });
+
+        var selectEl = el("select");
+        ollamaSelectEl = selectEl;
+        populateOllamaSelect(selectEl, draft.model || meta.model);
+        selectEl.addEventListener("change", function () { draft.model = selectEl.value; });
+
+        var refreshBtn = el("button", {
+          type: "button",
+          class: "btn btn-sm",
+          text: "Refresh models",
+          onclick: refreshModels
+        });
+
+        var pullBtn = el("button", {
+          type: "button",
+          class: "btn btn-sm btn-primary",
+          text: "Pull suggested model (qwen3.5:4b)",
+          onclick: function () {
+            var targetModel = draft.model || "qwen3.5:4b";
+            pullBtn.disabled = true;
+            clearEl(msgBox);
+            apiJson("/api/ollama/pull", "POST", { model: targetModel, base_url: draft.base_url || meta.base_url })
+              .then(function (res) {
+                return pollJob(res.job, {
+                  spinnerEl: spinner,
+                  textEl: spinner.querySelector("span"),
+                  label: "Pulling " + targetModel
+                });
+              })
+              .then(function () {
+                pullBtn.disabled = false;
+                showAlert(msgBox, "Pulled model " + targetModel + " successfully.", "ok");
+                refreshModels();
+              })
+              .catch(function (err) {
+                pullBtn.disabled = false;
+                showAlert(msgBox, "Pull failed: " + err.message, "err");
+              });
+          }
+        });
+
+        var testOllamaStatus = el("span", { class: "llm-test-status", role: "status", "aria-live": "polite" });
+        var testOllamaBtn = el("button", {
+          type: "button",
+          class: "btn btn-sm",
+          text: "Test",
+          onclick: function () { runLlmTest(testOllamaStatus, msgBox, testOllamaBtn); }
+        });
+
+        detailBox.appendChild(el("div", { class: "grid-2" }, [
+          el("div", { class: "field" }, [el("label", { text: "Ollama Base URL" }), baseInp]),
+          el("div", { class: "field" }, [el("label", { text: "Model" }), selectEl])
+        ]));
+        detailBox.appendChild(el("div", { class: "btn-row" }, [refreshBtn, pullBtn, testOllamaBtn, testOllamaStatus]));
+      } else {
+        var keyInp = el("input", {
+          type: "password",
+          value: draft.api_key || "",
+          placeholder: "Enter API key (masked keys are kept if unchanged)"
+        });
+        keyInp.addEventListener("input", function () { draft.api_key = keyInp.value; });
+
+        var modelInp = el("input", { type: "text", value: draft.model || meta.model, placeholder: meta.model || "model-name" });
+        modelInp.addEventListener("input", function () { draft.model = modelInp.value; });
+
+        var urlInp = el("input", { type: "text", value: draft.base_url || meta.base_url, placeholder: meta.base_url || "https://..." });
+        urlInp.addEventListener("input", function () { draft.base_url = urlInp.value; });
+
+        var testStatus = el("span", { class: "llm-test-status", role: "status", "aria-live": "polite" });
+        var testBtn = el("button", {
+          type: "button",
+          class: "btn btn-sm",
+          text: "Test",
+          onclick: function () { runLlmTest(testStatus, msgBox, testBtn); }
+        });
+
+        detailBox.appendChild(el("div", { class: "grid-3" }, [
+          el("div", { class: "field" }, [el("label", { text: "API Key" }), keyInp]),
+          el("div", { class: "field" }, [el("label", { text: "Model" }), modelInp]),
+          el("div", { class: "field" }, [el("label", { text: "Base URL" }), urlInp])
+        ]));
+        detailBox.appendChild(el("div", { class: "btn-row" }, [testBtn, testStatus]));
+      }
+
+      container.appendChild(detailBox);
+      container.appendChild(spinner);
+      container.appendChild(msgBox);
+    }
+
+    function runLlmTest(statusEl, msgBox, btn) {
+      btn.disabled = true;
+      clearEl(msgBox);
+      statusEl.className = "llm-test-status pill";
+      statusEl.textContent = "Testing...";
+      apiJson("/api/llm/test", "POST", { llm: cloneData(draft) })
+        .then(function (res) {
+          btn.disabled = false;
+          if (res && res.ok) {
+            var okText = "Connected: " + (res.message || "OK");
+            statusEl.className = "llm-test-status pill ok";
+            statusEl.textContent = okText;
+          } else {
+            var errText = (res && res.message) || "Connection failed";
+            statusEl.className = "llm-test-status pill err";
+            statusEl.textContent = errText;
+          }
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          statusEl.className = "llm-test-status pill err";
+          statusEl.textContent = err.message || "Test failed";
+        });
+    }
+
+    return {
+      setLlm: function (llmCfg) {
+        var cfg = llmCfg || {};
+        var prov = cfg.provider || "none";
+        var meta = providerMeta(prov);
+        draft = {
+          provider: prov,
+          model: cfg.model || meta.model || "",
+          api_key: cfg.api_key || "",
+          base_url: cfg.base_url || meta.base_url || ""
+        };
+        render();
+        if (prov === "ollama") {
+          apiJson("/api/ollama/models?base_url=" + encodeURIComponent(draft.base_url || "http://localhost:11434"), "GET")
+            .then(function (data) {
+              ollamaModels = (data && data.models) || [];
+              if (ollamaSelectEl) populateOllamaSelect(ollamaSelectEl, draft.model);
+            })
+            .catch(function () {});
+        }
+      },
+      getLlm: function () {
+        return cloneData(draft);
+      }
+    };
+  }
+
+  /* ---------------- Folder Check & Projects List ---------------- */
+  function checkFolder(pathStr, kind, resultEl) {
+    var p = String(pathStr || "").trim();
+    if (!p) {
+      showAlert(resultEl, "Enter a folder path to check.", "warn");
+      return Promise.resolve({ exists: false, count: 0, kind: kind });
+    }
+    return apiJson("/api/folder/check?path=" + encodeURIComponent(p) + "&kind=" + encodeURIComponent(kind), "GET")
+      .then(function (res) {
+        if (res.exists) {
+          var noun = kind === "certs" ? "certificate(s)" : "project subfolder(s)";
+          showAlert(resultEl, "Folder found: " + res.count + " " + noun + " detected.", "ok");
+        } else {
+          showAlert(resultEl, "Folder does not exist or is not accessible.", "warn");
+        }
+        return res;
+      })
+      .catch(function (err) {
+        showAlert(resultEl, "Check failed: " + err.message, "err");
+        return { exists: false, count: 0, kind: kind };
+      });
+  }
+
+  function renderDetectedProjects(container, items) {
+    clearEl(container);
+    if (!items || !items.length) {
+      container.appendChild(el("div", { class: "dim", text: "No project subfolders detected yet." }));
+      return;
+    }
+    items.forEach(function (proj) {
+      var cb = el("input", { type: "checkbox" });
+      cb.checked = proj.include !== false;
+      cb.addEventListener("change", function () { proj.include = cb.checked; });
+
+      var titleInp = el("input", { type: "text", value: proj.title || "", style: "max-width:280px;" });
+      titleInp.addEventListener("input", function () { proj.title = titleInp.value; });
+
+      var descEl = el("div", { class: "dim", style: "margin-top:4px;", text: proj.description || "" });
+      var stackEl = el("div", { class: "dim mono", style: "margin-top:2px;", text: (proj.tech_stack || []).join(", ") });
+
+      var row = el("div", { class: "item-card" }, [
+        el("div", { style: "display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;" }, [
+          el("label", { class: "checkbox-row" }, [cb, el("span", { text: "Include (" + (proj.folder || proj.source || "folder") + ")" })]),
+          titleInp
+        ]),
+        descEl,
+        stackEl
+      ]);
+      container.appendChild(row);
+    });
+  }
+
+  /* ---------------- Wizard Controller ---------------- */
+  var wizProfileEditor = createProfileEditor(document.getElementById("wizProfileEditor"));
+  var wizLlmEditor = createLlmEditor(document.getElementById("wizLlmEditor"), {
+    radioName: "wizLlmRadio",
+    onProviderChange: function (prov) {
+      var loopBtn = document.getElementById("wizLoopReqBtn");
+      if (prov === "ollama") loopBtn.classList.remove("hidden");
+      else loopBtn.classList.add("hidden");
+    }
+  });
+
+  function renderWizardStepper() {
+    var stepper = document.getElementById("wizardStepper");
+    clearEl(stepper);
+    WIZARD_STEPS.forEach(function (s) {
+      var cls = "step-pill";
+      if (s.num === state.wizardStep) cls += " active";
+      else if (s.num < state.wizardStep) cls += " done";
+      var btn = el("button", {
+        type: "button",
+        class: cls,
+        onclick: function () { goToWizardStep(s.num); }
+      }, [
+        el("span", { class: "step-num", text: String(s.num) }),
+        el("span", { text: s.label })
+      ]);
+      stepper.appendChild(btn);
+    });
+  }
+
+  function renderWizardStepContent() {
+    document.querySelectorAll(".wizard-step").forEach(function (card) {
+      var stepNum = Number(card.getAttribute("data-step"));
+      card.classList.toggle("hidden", stepNum !== state.wizardStep);
+    });
+
+    if (state.wizardStep === 1) {
+      var showOllama = state.cameFromStep2 || ((state.settings && state.settings.llm && state.settings.llm.provider) === "ollama");
+      document.getElementById("wizReqLoopNotice").classList.toggle("hidden", !state.cameFromStep2);
+      document.getElementById("wizReqBackTo2Btn").classList.toggle("hidden", !state.cameFromStep2);
+      renderRequirementsInto(
+        document.getElementById("wizReqList"),
+        document.getElementById("wizReqSpinner"),
+        document.getElementById("wizReqSpinnerText"),
+        document.getElementById("wizReqMsg"),
+        showOllama
+      );
+    } else if (state.wizardStep === 2) {
+      var curProv = wizLlmEditor.getLlm().provider;
+      document.getElementById("wizLoopReqBtn").classList.toggle("hidden", curProv !== "ollama");
+    } else if (state.wizardStep === 6) {
+      renderWizardSummary();
+    }
+  }
+
+  function goToWizardStep(stepNum) {
+    state.wizardStep = Math.max(1, Math.min(6, Number(stepNum)));
+    renderWizardStepper();
+    renderWizardStepContent();
+  }
+
+  function renderWizardSummary() {
+    var box = document.getElementById("wizSummaryBox");
+    clearEl(box);
+    var prof = state.profile || emptyProfileClient();
+    var cfg = state.settings || {};
+    var llmCfg = cfg.llm || {};
+    var req = state.requirements || {};
+    var outVal = (document.getElementById("wizOutputDir").value || "").trim() || (cfg.output_dir && cfg.output_dir.trim()) || "~/Documents/Resume Builder (default)";
+
+    var rows = [
+      ["Name", (prof.contact && prof.contact.name) || "(Missing — required in Step 3)"],
+      ["Profile sections", (prof.skills || []).length + " skills, " + (prof.experience || []).length + " experience, " + (prof.projects || []).length + " resume projects, " + (prof.education || []).length + " education"],
+      ["Certificates folder", cfg.cert_dir || "(Not set)"],
+      ["Projects folder", cfg.projects_dir || "(Skipped / Not set)"],
+      ["AI Engine", (llmCfg.provider || "none") + (llmCfg.model ? " (" + llmCfg.model + ")" : "")],
+      ["Output folder", outVal],
+      ["Tectonic PDF compiler", (req.tectonic && req.tectonic.ok) ? "Ready" : "Missing (PDF build will fail until installed in Step 1)"]
+    ];
+
+    rows.forEach(function (pair) {
+      var valSpan = el("span", { class: "muted mono", text: pair[1] });
+      if (pair[0] === "Output folder") valSpan.id = "wizSummaryOutputDirVal";
+      box.appendChild(el("div", { class: "list-row" }, [
+        el("strong", { text: pair[0] }),
+        valSpan
+      ]));
+    });
+  }
+
+  /* ---------------- Main App Tabs Controller ---------------- */
+  var tabProfileEditor = createProfileEditor(document.getElementById("tabProfileEditor"));
+  var setLlmEditor = createLlmEditor(document.getElementById("setLlmEditor"), { radioName: "setLlmRadio" });
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll("#appTabs .tab-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function (p) {
+      p.classList.toggle("hidden", p.getAttribute("data-tab-panel") !== tabName);
+    });
+    if (tabName === "tailor") {
+      loadRuns();
+    } else if (tabName === "master") {
+      refreshMasterPdfFrame();
+    } else if (tabName === "profile") {
+      loadProfileTabData();
+    } else if (tabName === "settings") {
+      loadSettingsTabData();
+    }
+  }
+
+  function refreshMasterPdfFrame() {
+    var frame = document.getElementById("masterPdfFrame");
+    frame.src = "/files/master?t=" + Date.now();
+  }
+
+  function loadProfileTabData() {
+    Promise.all([
+      apiJson("/api/profile", "GET"),
+      apiJson("/api/projects", "GET"),
+      apiJson("/api/certificates", "GET")
+    ]).then(function (results) {
+      state.profile = results[0];
+      state.projects = (results[1] && results[1].projects) || [];
+      state.certificates = (results[2] && results[2].certificates) || [];
+      tabProfileEditor.setProfile(state.profile);
+      renderDetectedProjects(document.getElementById("tabProjectsList"), state.projects);
+      renderCertificatesList();
+    }).catch(function (err) {
+      showAlert(document.getElementById("tabProfileMsg"), "Failed to load profile: " + err.message, "err");
+    });
+  }
+
+  function renderCertificatesList() {
+    var container = document.getElementById("tabCertsList");
+    clearEl(container);
+    if (!state.certificates.length) {
+      container.appendChild(el("div", { class: "dim", text: "No certificates found. Set your Certificates folder in Settings." }));
+      return;
+    }
+    state.certificates.forEach(function (cert) {
+      var visCb = el("input", { type: "checkbox" });
+      visCb.checked = !cert.hidden;
+      visCb.addEventListener("change", function () { cert.hidden = !visCb.checked; });
+
+      var titleInp = el("input", { type: "text", value: cert.title || "", style: "flex:1; min-width:200px;" });
+      titleInp.addEventListener("input", function () { cert.title = titleInp.value; });
+
+      container.appendChild(el("div", { class: "list-row" }, [
+        el("label", { class: "checkbox-row" }, [visCb, el("span", { text: "Visible" })]),
+        titleInp,
+        el("span", { class: "dim mono", text: (cert.year ? cert.year + " · " : "") + cert.file })
+      ]));
+    });
+  }
+
+  function loadSettingsTabData() {
+    Promise.all([
+      apiJson("/api/settings", "GET"),
+      refreshRequirements()
+    ]).then(function (results) {
+      var cfg = results[0];
+      state.settings = cfg;
+      document.getElementById("setCertDir").value = cfg.cert_dir || "";
+      document.getElementById("setProjectsDir").value = cfg.projects_dir || "";
+      document.getElementById("setOutputDir").value = cfg.output_dir || "";
+      document.getElementById("setPort").value = cfg.port || 2006;
+      setLlmEditor.setLlm(cfg.llm || {});
+      renderRequirementsInto(
+        document.getElementById("setReqList"),
+        document.getElementById("setReqSpinner"),
+        document.getElementById("setReqSpinnerText"),
+        document.getElementById("setReqMsg"),
+        true
+      );
+    });
+  }
+
+  /* ---------------- Tailor & Research ---------------- */
+  function renderSourceLinks(container, sources) {
+    clearEl(container);
+    var safe = (sources || []).filter(isSafeHttpUrl);
+    safe.forEach(function (url) {
+      var label = url.replace(/^https?:\/\//i, "").slice(0, 60);
+      container.appendChild(el("a", {
+        href: url,
+        target: "_blank",
+        rel: "noopener",
+        class: "source-link",
+        text: label,
+        title: url
+      }));
+    });
+    return safe.length > 0;
+  }
+
+  function formatResearchIntoAbout(r) {
+    if (!r || typeof r !== "object") return "";
+    var lines = [];
+    if (r.summary) lines.push(r.summary);
+    if (Array.isArray(r.products) && r.products.length) lines.push("Products: " + r.products.join(", "));
+    if (Array.isArray(r.values) && r.values.length) lines.push("Values: " + r.values.join(", "));
+    if (Array.isArray(r.tech) && r.tech.length) lines.push("Tech mentioned: " + r.tech.join(", "));
+    return lines.join("\n");
+  }
+
+  function addChips(container, items, cls, emptyText) {
+    clearEl(container);
+    if (!items || !items.length) {
+      container.appendChild(el("span", { class: "chip", text: emptyText }));
+      return;
+    }
+    items.forEach(function (item) {
+      container.appendChild(el("span", { class: "chip " + cls, text: String(item) }));
+    });
+  }
+
+  function renderTailorResult(res) {
+    var rep = res.report || res.ats || {};
+    var scoreVal = Number(rep.score || 0);
+    var ringFg = document.getElementById("scoreRingFg");
+    var ringVal = document.getElementById("scoreRingVal");
+    var circumference = 263.89;
+    var pct = Math.max(0, Math.min(100, scoreVal)) / 100;
+    ringFg.style.strokeDashoffset = String((circumference * (1 - pct)).toFixed(2));
+    var cls = scoreVal >= 80 ? "ok" : (scoreVal >= 60 ? "warn" : "err");
+    ringFg.setAttribute("class", "score-ring-fg " + cls);
+    ringVal.textContent = String(scoreVal);
+
+    document.getElementById("scorePagesInfo").textContent = (rep.pages ? rep.pages + " page(s)" : "") + (rep.role_in_resume ? " · Role title matched" : "");
+    document.getElementById("openTailorPdfBtn").setAttribute("href", res.pdf_url || "#");
+    document.getElementById("downloadTailorTexBtn").setAttribute("href", (res.tex_url || "#") + "?download=1");
+    document.getElementById("openTailorAtsBtn").setAttribute("href", res.ats_url || "#");
+    document.getElementById("tailorFolderBox").textContent = "Output folder: " + (res.out_dir || res.dir || "");
+
+    // Task 4b research summary in results
+    var resResearchBox = document.getElementById("resultResearchBox");
+    var resResearchBody = document.getElementById("resultResearchBody");
+    clearEl(resResearchBody);
+    var rData = res.research;
+    if (rData && (rData.summary || (rData.sources && rData.sources.length) || (rData.tech && rData.tech.length))) {
+      resResearchBox.classList.remove("hidden");
+      if (rData.summary) resResearchBody.appendChild(el("div", { text: rData.summary }));
+      if (Array.isArray(rData.products) && rData.products.length) {
+        resResearchBody.appendChild(el("div", { class: "dim", style: "margin-top:6px;", text: "Products: " + rData.products.join(", ") }));
+      }
+      if (Array.isArray(rData.values) && rData.values.length) {
+        resResearchBody.appendChild(el("div", { class: "dim", style: "margin-top:4px;", text: "Values: " + rData.values.join(", ") }));
+      }
+      if (Array.isArray(rData.tech) && rData.tech.length) {
+        resResearchBody.appendChild(el("div", { class: "dim mono", style: "margin-top:4px;", text: "Tech mentioned: " + rData.tech.join(", ") }));
+      }
+      var linksDiv = el("div", { class: "source-links" });
+      if (renderSourceLinks(linksDiv, rData.sources)) {
+        resResearchBody.appendChild(linksDiv);
+      }
+    } else {
+      resResearchBox.classList.add("hidden");
+    }
+
+    // Breakdown
+    var bdEl = document.getElementById("breakdownContainer");
+    clearEl(bdEl);
+    var breakdown = rep.breakdown || {};
+    Object.keys(breakdown).forEach(function (k) {
+      var b = breakdown[k] || {};
+      var barPct = b.max ? Math.min(100, Math.max(0, (Number(b.points || 0) / Number(b.max)) * 100)) : 0;
+      bdEl.appendChild(el("div", { class: "breakdown-row" }, [
+        el("div", { class: "breakdown-head" }, [
+          el("span", { text: k.replace(/_/g, " ").toUpperCase() }),
+          el("span", { text: String(b.points || 0) + " / " + String(b.max || 0) })
+        ]),
+        el("div", { class: "bar-track" }, [
+          el("div", { class: "bar-fill", style: "width:" + barPct.toFixed(1) + "%" })
+        ]),
+        el("div", { class: "dim", style: "margin-top:2px;", text: String(b.detail || "") })
+      ]));
+    });
+
+    addChips(document.getElementById("matchedChips"), rep.matched, "matched", "None");
+    addChips(document.getElementById("missingSupportedChips"), rep.missing_supported, "supported", "None");
+    addChips(document.getElementById("missingUnsupportedChips"), rep.missing_unsupported, "unsupported", "None");
+
+    var sugEl = document.getElementById("suggestionsList");
+    clearEl(sugEl);
+    var suggestions = rep.suggestions || [];
+    if (!suggestions.length) {
+      sugEl.appendChild(el("li", { class: "muted", text: "No suggestions." }));
+    } else {
+      suggestions.forEach(function (s) {
+        sugEl.appendChild(el("li", { class: "muted", text: String(s) }));
+      });
+    }
+
+    document.getElementById("atsDisclaimer").textContent = rep.disclaimer || "";
+    document.getElementById("resultsCard").classList.remove("hidden");
+  }
+
+  function loadRuns() {
+    var listEl = document.getElementById("runsList");
+    apiJson("/api/runs", "GET")
+      .then(function (data) {
+        clearEl(listEl);
+        var runs = (data && data.runs) || [];
+        if (!runs.length) {
+          listEl.appendChild(el("div", { class: "dim", text: "No tailored runs yet." }));
+          return;
+        }
+        runs.forEach(function (run) {
+          var badgeCls = run.score >= 80 ? "ok" : (run.score >= 60 ? "warn" : "");
+          var badge = el("span", {
+            class: "pill " + badgeCls,
+            text: (run.score !== null && run.score !== undefined) ? (run.score + "/100") : "--"
+          });
+          var links = el("div", { class: "btn-row", style: "margin-top:6px;" }, [
+            run.pdf_url ? el("a", { href: run.pdf_url, target: "_blank", rel: "noopener", class: "btn btn-sm", text: "PDF" }) : null,
+            run.tex_url ? el("a", { href: run.tex_url + "?download=1", download: "resume.tex", class: "btn btn-sm", text: ".tex" }) : null,
+            run.ats_url ? el("a", { href: run.ats_url, target: "_blank", rel: "noopener", class: "btn btn-sm", text: "ATS" }) : null
+          ]);
+          listEl.appendChild(el("div", { class: "run-item" }, [
+            el("div", { style: "display:flex; justify-content:space-between; align-items:baseline; gap:8px;" }, [
+              el("strong", { text: (run.company || run.folder) + (run.role ? " — " + run.role : "") }),
+              badge
+            ]),
+            el("div", { class: "dim mono", text: run.folder }),
+            links
+          ]));
+        });
+      })
+      .catch(function (err) {
+        clearEl(listEl);
+        listEl.appendChild(el("div", { class: "dim", text: "Could not load runs: " + err.message }));
+      });
+  }
+
+  /* ---------------- Events Banner (Watcher) ---------------- */
+  function pollEvents() {
+    apiJson("/api/events", "GET")
+      .then(function (evt) {
+        var certs = (evt && evt.new_certs) || [];
+        var projs = (evt && evt.new_projects) || [];
+        if (!certs.length && !projs.length) return;
+        var parts = [];
+        if (certs.length) parts.push(certs.length + " new certificate" + (certs.length > 1 ? "s" : ""));
+        if (projs.length) parts.push(projs.length + " new project" + (projs.length > 1 ? "s" : ""));
+        var banner = document.getElementById("eventsBanner");
+        document.getElementById("eventsBannerText").textContent = parts.join(" and ") + " added to your resume.";
+        banner.classList.remove("hidden");
+        if (state.activeTab === "master") refreshMasterPdfFrame();
+        if (state.activeTab === "profile") loadProfileTabData();
+      })
+      .catch(function () {});
+  }
+
+  /* ---------------- Data Refresh & Mode Switching ---------------- */
+  function refreshRequirements() {
+    return apiJson("/api/requirements", "GET").then(function (req) {
+      state.requirements = req;
+      updateHeaderPills();
+      return req;
+    });
+  }
+
+  function showWizardMode() {
+    document.getElementById("wizard").classList.remove("hidden");
+    document.getElementById("app").classList.add("hidden");
+    wizProfileEditor.setProfile(state.profile);
+    document.getElementById("wizCertDir").value = (state.settings && state.settings.cert_dir) || "";
+    document.getElementById("wizProjectsDir").value = (state.settings && state.settings.projects_dir) || "";
+    document.getElementById("wizOutputDir").value = (state.settings && state.settings.output_dir) || "";
+    wizLlmEditor.setLlm((state.settings && state.settings.llm) || {});
+    mountImportZone(document.getElementById("wizImportZone"), function (importedProf) {
+      state.profile = importedProf;
+      wizProfileEditor.setProfile(importedProf);
+    });
+    goToWizardStep(1);
+  }
+
+  function showAppMode() {
+    document.getElementById("wizard").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    mountImportZone(document.getElementById("tabImportZone"), function (importedProf) {
+      state.profile = importedProf;
+      tabProfileEditor.setProfile(importedProf);
+      showAlert(document.getElementById("tabProfileMsg"), "Imported into editor below. Click 'Save Profile' to save.", "info");
+    });
+    switchTab(state.activeTab || "tailor");
+    if (!state.eventsTimer) {
+      state.eventsTimer = setInterval(pollEvents, 30000);
+    }
+  }
+
+  /* ---------------- Event Wiring ---------------- */
+  document.getElementById("dismissEventsBtn").addEventListener("click", function () {
+    document.getElementById("eventsBanner").classList.add("hidden");
+  });
+
+  // Wizard Step navigation buttons
+  document.querySelectorAll("[data-wiz-goto]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      goToWizardStep(Number(btn.getAttribute("data-wiz-goto")));
+    });
+  });
+
+  // Step 1 events (Requirements)
+  document.getElementById("wizReqRecheckBtn").addEventListener("click", function () {
+    refreshRequirements().then(renderWizardStepContent);
+  });
+  document.getElementById("wizReqBackTo2Btn").addEventListener("click", function () {
+    state.cameFromStep2 = false;
+    goToWizardStep(2);
+  });
+  document.getElementById("wizStep1NextBtn").addEventListener("click", function () {
+    state.cameFromStep2 = false;
+    goToWizardStep(2);
+  });
+
+  // Step 2 events (AI Engine)
+  document.getElementById("wizLoopReqBtn").addEventListener("click", function () {
+    var llmCfg = wizLlmEditor.getLlm();
+    apiJson("/api/settings", "POST", { llm: llmCfg })
+      .then(function (cfg) {
+        state.settings = cfg;
+        return refreshRequirements();
+      })
+      .then(function () {
+        state.cameFromStep2 = true;
+        goToWizardStep(1);
+      })
+      .catch(function (err) {
+        showAlert(document.getElementById("wizStep2Error"), "Failed to save AI settings: " + err.message, "err");
+      });
+  });
+
+  document.getElementById("wizStep2NextBtn").addEventListener("click", function () {
+    var llmCfg = wizLlmEditor.getLlm();
+    var errEl = document.getElementById("wizStep2Error");
+    clearEl(errEl);
+    apiJson("/api/settings", "POST", { llm: llmCfg })
+      .then(function (cfg) {
+        state.settings = cfg;
+        return refreshRequirements();
+      })
+      .then(function (req) {
+        if (llmCfg.provider === "ollama" && !(req.ollama && req.ollama.installed && req.ollama.running)) {
+          state.cameFromStep2 = true;
+          goToWizardStep(1);
+          return;
+        }
+        state.cameFromStep2 = false;
+        goToWizardStep(3);
+      })
+      .catch(function (err) {
+        showAlert(errEl, "Failed to save AI settings: " + err.message, "err");
+      });
+  });
+
+  // Step 3 events (Your Resume & Profile)
+  function saveWizardProfile() {
+    var errEl = document.getElementById("wizStep3Error");
+    var prof = wizProfileEditor.getProfile();
+    if (!prof.contact || !String(prof.contact.name || "").trim()) {
+      showAlert(errEl, "Contact Full Name is required.", "err");
+      return Promise.reject(new Error("Name required"));
+    }
+    showAlert(errEl, "", "info");
+    return apiJson("/api/profile", "PUT", prof).then(function (saved) {
+      state.profile = saved;
+      wizProfileEditor.setProfile(saved);
+      return saved;
+    });
+  }
+
+  document.getElementById("wizSaveProfileBtn").addEventListener("click", function () {
+    saveWizardProfile()
+      .then(function () { showAlert(document.getElementById("wizStep3Error"), "Profile saved.", "ok"); })
+      .catch(function (err) {
+        if (err.message !== "Name required") showAlert(document.getElementById("wizStep3Error"), "Save failed: " + err.message, "err");
+      });
+  });
+
+  document.getElementById("wizStep3NextBtn").addEventListener("click", function () {
+    saveWizardProfile()
+      .then(function () { goToWizardStep(4); })
+      .catch(function (err) {
+        if (err.message !== "Name required") showAlert(document.getElementById("wizStep3Error"), "Save failed: " + err.message, "err");
+      });
+  });
+
+  // Step 4 events (Certificates)
+  document.getElementById("wizCheckCertsBtn").addEventListener("click", function () {
+    checkFolder(document.getElementById("wizCertDir").value, "certs", document.getElementById("wizCertCheckResult"));
+  });
+
+  document.getElementById("wizStep4NextBtn").addEventListener("click", function () {
+    var certDir = document.getElementById("wizCertDir").value.trim();
+    apiJson("/api/settings", "POST", { cert_dir: certDir })
+      .then(function (cfg) {
+        state.settings = cfg;
+        goToWizardStep(5);
+      })
+      .catch(function (err) {
+        showAlert(document.getElementById("wizStep4Error"), "Failed to save certificates folder: " + err.message, "err");
+      });
+  });
+
+  // Step 5 events (Projects)
+  function syncWizardProjects(dirPath) {
+    return apiJson("/api/settings", "POST", { projects_dir: dirPath.trim() })
+      .then(function (cfg) {
+        state.settings = cfg;
+        return apiJson("/api/projects", "GET");
+      })
+      .then(function (data) {
+        state.projects = (data && data.projects) || [];
+        renderDetectedProjects(document.getElementById("wizDetectedProjects"), state.projects);
+      });
+  }
+
+  document.getElementById("wizCheckProjectsBtn").addEventListener("click", function () {
+    var pDir = document.getElementById("wizProjectsDir").value;
+    checkFolder(pDir, "projects", document.getElementById("wizProjectsCheckResult"))
+      .then(function (res) {
+        if (res.exists) return syncWizardProjects(pDir);
+      });
+  });
+
+  document.getElementById("wizSkipProjectsBtn").addEventListener("click", function () {
+    goToWizardStep(6);
+  });
+
+  document.getElementById("wizStep5NextBtn").addEventListener("click", function () {
+    var pDir = document.getElementById("wizProjectsDir").value.trim();
+    apiJson("/api/settings", "POST", { projects_dir: pDir })
+      .then(function (cfg) {
+        state.settings = cfg;
+        if (state.projects && state.projects.length) {
+          return apiJson("/api/projects", "PUT", { projects: state.projects });
+        }
+      })
+      .then(function () { goToWizardStep(6); })
+      .catch(function (err) {
+        showAlert(document.getElementById("wizStep5Error"), "Failed to save projects: " + err.message, "err");
+      });
+  });
+
+  // Step 6 Finish
+  document.getElementById("wizOutputDir").addEventListener("input", function () {
+    var summaryVal = document.getElementById("wizSummaryOutputDirVal");
+    if (summaryVal) {
+      var v = document.getElementById("wizOutputDir").value.trim();
+      summaryVal.textContent = v || "~/Documents/Resume Builder (default)";
+    }
+  });
+
+  document.getElementById("wizBuildFinishBtn").addEventListener("click", function () {
+    var btn = document.getElementById("wizBuildFinishBtn");
+    var errEl = document.getElementById("wizStep6Error");
+    var outputDir = document.getElementById("wizOutputDir").value.trim();
+    clearEl(errEl);
+    btn.disabled = true;
+    apiJson("/api/settings", "POST", { output_dir: outputDir })
+      .then(function (cfg) {
+        state.settings = cfg;
+        return apiJson("/api/setup/complete", "POST", {});
+      })
+      .then(function (res) {
+        return pollJob(res.job, {
+          spinnerEl: document.getElementById("wizFinishSpinner"),
+          textEl: document.getElementById("wizFinishSpinnerText"),
+          label: "Building master resume"
+        });
+      })
+      .then(function () {
+        btn.disabled = false;
+        return apiJson("/api/settings", "GET");
+      })
+      .then(function (cfg) {
+        state.settings = cfg;
+        updateHeaderPills();
+        state.activeTab = "tailor";
+        showAppMode();
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        showAlert(errEl, err.message, "err");
+      });
+  });
+
+  // App Tabs
+  document.querySelectorAll("#appTabs .tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchTab(btn.getAttribute("data-tab"));
+    });
+  });
+
+  // Task 4b: Research now button
+  document.getElementById("researchNowBtn").addEventListener("click", function () {
+    var company = document.getElementById("tailorCompany").value.trim();
+    var role = document.getElementById("tailorRole").value.trim();
+    var errEl = document.getElementById("researchError");
+    var btn = document.getElementById("researchNowBtn");
+    clearEl(errEl);
+    if (!company) {
+      showAlert(errEl, "Enter a company name before running research.", "warn");
+      return;
+    }
+    btn.disabled = true;
+    apiJson("/api/research", "POST", { company: company, role: role })
+      .then(function (res) {
+        return pollJob(res.job, {
+          spinnerEl: document.getElementById("researchSpinner"),
+          textEl: document.getElementById("researchSpinnerText"),
+          label: "Researching " + company
+        });
+      })
+      .then(function (r) {
+        btn.disabled = false;
+        var text = formatResearchIntoAbout(r);
+        document.getElementById("tailorAbout").value = text;
+        var hasSources = renderSourceLinks(document.getElementById("researchSources"), r && r.sources);
+        document.getElementById("researchSourcesWrap").classList.toggle("hidden", !hasSources);
+        if (!text && !hasSources) {
+          showAlert(errEl, "No web research summary was found for this company.", "info");
+        }
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        showAlert(errEl, "Research failed: " + err.message, "err");
+      });
+  });
+
+  // Tailor form submit
+  document.getElementById("tailorForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = document.getElementById("tailorSubmitBtn");
+    var errEl = document.getElementById("tailorError");
+    clearEl(errEl);
+    btn.disabled = true;
+
+    var payload = {
+      company: document.getElementById("tailorCompany").value.trim(),
+      role: document.getElementById("tailorRole").value.trim(),
+      about: document.getElementById("tailorAbout").value.trim(),
+      jd: document.getElementById("tailorJd").value.trim(),
+      research: document.getElementById("useResearch").checked
+    };
+
+    apiJson("/api/tailor", "POST", payload)
+      .then(function (res) {
+        return pollJob(res.job, {
+          spinnerEl: document.getElementById("tailorSpinner"),
+          textEl: document.getElementById("tailorSpinnerText"),
+          label: "Tailoring resume & compiling PDF"
+        });
+      })
+      .then(function (result) {
+        btn.disabled = false;
+        renderTailorResult(result || {});
+        loadRuns();
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        showAlert(errEl, err.message || "Tailoring failed", "err");
+      });
+  });
+
+  // Master resume rebuild
+  document.getElementById("rebuildMasterBtn").addEventListener("click", function () {
+    var btn = document.getElementById("rebuildMasterBtn");
+    var msgEl = document.getElementById("masterMsg");
+    clearEl(msgEl);
+    btn.disabled = true;
+    apiJson("/api/master", "POST", {})
+      .then(function (res) {
+        return pollJob(res.job, {
+          spinnerEl: document.getElementById("masterSpinner"),
+          textEl: document.getElementById("masterSpinnerText"),
+          label: "Building master resume"
+        });
+      })
+      .then(function () {
+        btn.disabled = false;
+        showAlert(msgEl, "Master resume rebuilt.", "ok");
+        refreshMasterPdfFrame();
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        showAlert(msgEl, "Rebuild failed: " + err.message, "err");
+      });
+  });
+
+  // Profile tab saves
+  document.getElementById("tabSaveProfileBtn").addEventListener("click", function () {
+    var msgEl = document.getElementById("tabProfileMsg");
+    var prof = tabProfileEditor.getProfile();
+    apiJson("/api/profile", "PUT", prof)
+      .then(function (saved) {
+        state.profile = saved;
+        tabProfileEditor.setProfile(saved);
+        showAlert(msgEl, "Profile saved.", "ok");
+      })
+      .catch(function (err) {
+        showAlert(msgEl, "Failed to save profile: " + err.message, "err");
+      });
+  });
+
+  document.getElementById("tabSaveProjectsBtn").addEventListener("click", function () {
+    var msgEl = document.getElementById("tabProjectsMsg");
+    apiJson("/api/projects", "PUT", { projects: state.projects })
+      .then(function (res) {
+        state.projects = (res && res.projects) || [];
+        renderDetectedProjects(document.getElementById("tabProjectsList"), state.projects);
+        showAlert(msgEl, "Projects saved.", "ok");
+      })
+      .catch(function (err) {
+        showAlert(msgEl, "Failed to save projects: " + err.message, "err");
+      });
+  });
+
+  document.getElementById("tabSaveCertsBtn").addEventListener("click", function () {
+    var msgEl = document.getElementById("tabCertsMsg");
+    var prof = cloneData(state.profile || emptyProfileClient());
+    var titles = {};
+    var hidden = [];
+    state.certificates.forEach(function (c) {
+      if (c.file && c.title) titles[c.file] = c.title;
+      if (c.file && c.hidden) hidden.push(c.file);
+    });
+    prof.certificate_titles = titles;
+    prof.hidden_certificates = hidden;
+    apiJson("/api/profile", "PUT", prof)
+      .then(function (saved) {
+        state.profile = saved;
+        showAlert(msgEl, "Certificate settings saved.", "ok");
+      })
+      .catch(function (err) {
+        showAlert(msgEl, "Failed to save certificates: " + err.message, "err");
+      });
+  });
+
+  // Settings tab actions
+  document.getElementById("setCheckCertsBtn").addEventListener("click", function () {
+    checkFolder(document.getElementById("setCertDir").value, "certs", document.getElementById("setCertCheckResult"));
+  });
+  document.getElementById("setCheckProjectsBtn").addEventListener("click", function () {
+    checkFolder(document.getElementById("setProjectsDir").value, "projects", document.getElementById("setProjectsCheckResult"));
+  });
+
+  document.getElementById("saveAllSettingsBtn").addEventListener("click", function () {
+    var msgEl = document.getElementById("saveSettingsMsg");
+    var patch = {
+      cert_dir: document.getElementById("setCertDir").value.trim(),
+      projects_dir: document.getElementById("setProjectsDir").value.trim(),
+      output_dir: document.getElementById("setOutputDir").value.trim(),
+      port: Number(document.getElementById("setPort").value || 2006),
+      llm: setLlmEditor.getLlm()
+    };
+    apiJson("/api/settings", "POST", patch)
+      .then(function (cfg) {
+        state.settings = cfg;
+        return refreshRequirements();
+      })
+      .then(function () {
+        showAlert(msgEl, "Settings saved.", "ok");
+        renderRequirementsInto(
+          document.getElementById("setReqList"),
+          document.getElementById("setReqSpinner"),
+          document.getElementById("setReqSpinnerText"),
+          document.getElementById("setReqMsg"),
+          true
+        );
+      })
+      .catch(function (err) {
+        showAlert(msgEl, "Failed to save settings: " + err.message, "err");
+      });
+  });
+
+  document.getElementById("rerunWizardBtn").addEventListener("click", function () {
+    showWizardMode();
+  });
+
+  /* ---------------- Boot ---------------- */
+  Promise.all([
+    apiJson("/api/settings", "GET"),
+    apiJson("/api/requirements", "GET"),
+    apiJson("/api/profile", "GET")
+  ]).then(function (results) {
+    state.settings = results[0];
+    state.requirements = results[1];
+    state.profile = results[2];
+    updateHeaderPills();
+    if (state.settings && state.settings.setup_complete) {
+      showAppMode();
+    } else {
+      showWizardMode();
+    }
+  }).catch(function (err) {
+    document.body.appendChild(el("div", { class: "container" }, [
+      el("div", { class: "alert alert-err", text: "Failed to initialize UI: " + err.message })
+    ]));
+  });
+})();
+</script>
+</body>
+</html>
