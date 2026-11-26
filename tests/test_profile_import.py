@@ -70,6 +70,35 @@ class TestProfileStore(unittest.TestCase):
 
         self.assertEqual(profile.normalize("completely invalid"), profile.empty_profile())
 
+    def test_normalize_adds_https_to_contact_urls(self):
+        from resume_builder import profile
+
+        norm = profile.normalize(
+            {
+                "contact": {
+                    "linkedin": "linkedin.com/in/x",
+                    "github": "github.com/octocat",
+                    "website": "example.dev/portfolio",
+                }
+            }
+        )
+        self.assertEqual(norm["contact"]["linkedin"], "https://linkedin.com/in/x")
+        self.assertEqual(norm["contact"]["github"], "https://github.com/octocat")
+        self.assertEqual(norm["contact"]["website"], "https://example.dev/portfolio")
+
+        already = profile.normalize(
+            {
+                "contact": {
+                    "linkedin": "https://linkedin.com/in/x",
+                    "github": "http://github.com/octocat",
+                    "website": "",
+                }
+            }
+        )
+        self.assertEqual(already["contact"]["linkedin"], "https://linkedin.com/in/x")
+        self.assertEqual(already["contact"]["github"], "http://github.com/octocat")
+        self.assertEqual(already["contact"]["website"], "")
+
     def test_save_and_load_stored_roundtrip(self):
         from resume_builder import paths, profile
 

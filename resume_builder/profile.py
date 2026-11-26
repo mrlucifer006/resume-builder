@@ -1,11 +1,24 @@
 """User profile schema normalization, atomic persistence, and full profile assembly."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set
 
 from resume_builder import certs, paths, projects
 from resume_builder.projects import atomic_write_json, clean_str, clean_str_list
+
+_URL_CONTACT_KEYS = ("linkedin", "github", "website")
+_URL_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://")
+
+
+def _ensure_https_url(val: str) -> str:
+    """Prefix non-empty URL strings lacking a scheme with https://."""
+    if not val:
+        return ""
+    if not _URL_SCHEME_RE.match(val):
+        return f"https://{val}"
+    return val
 
 CONTACT_KEYS = (
     "name",
@@ -62,7 +75,10 @@ def normalize(raw: Any) -> Dict[str, Any]:
     raw_contact = raw.get("contact")
     if isinstance(raw_contact, dict):
         for k in CONTACT_KEYS:
-            prof["contact"][k] = clean_str(raw_contact.get(k))
+            val = clean_str(raw_contact.get(k))
+            if k in _URL_CONTACT_KEYS:
+                val = _ensure_https_url(val)
+            prof["contact"][k] = val
 
     prof["summary"] = clean_str(raw.get("summary"))
 
