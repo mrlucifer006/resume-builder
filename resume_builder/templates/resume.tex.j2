@@ -1,0 +1,130 @@
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+((* if compact *))
+\usepackage[letterpaper, margin=0.4in]{geometry}
+((* else *))
+\usepackage[letterpaper, margin=0.5in]{geometry}
+((* endif *))
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\pagestyle{empty}
+\hypersetup{hidelinks}
+
+\definecolor{darknavy}{RGB}{15, 32, 67}
+
+((* if compact *))
+\titleformat{\section}{\normalsize\bfseries}{}{0pt}{}[\vspace{1pt}\titlerule]
+\titlespacing*{\section}{0pt}{3pt}{2pt}
+\setlist[itemize]{leftmargin=1.2em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt}
+((* else *))
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{1pt}\titlerule]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+\setlist[itemize]{leftmargin=1.2em, itemsep=1pt, topsep=1pt, parsep=0pt, partopsep=0pt}
+((* endif *))
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\begin{document}
+((* if compact *))\small((* endif *))
+\begin{center}
+  {\LARGE\bfseries\textcolor{darknavy}{((( contact.name|e )))}}%
+  ((* if contact.headline *))\\[2pt]
+  {\small\bfseries ((( contact.headline|e )))}%
+  ((* endif *))\\[2pt]
+  ((* set ns = namespace(has_prev=false) *))
+  {\footnotesize ((* if contact.phone *))((( contact.phone|e )))((* set ns.has_prev = true *))((* endif *))((* if contact.email *))((* if ns.has_prev *)) $|$ ((* endif *))\href{mailto:((( contact.email|url )))}{((( contact.email|e )))}((* set ns.has_prev = true *))((* endif *))((* if contact.location *))((* if ns.has_prev *)) $|$ ((* endif *))((( contact.location|e )))((* set ns.has_prev = true *))((* endif *))((* if contact.linkedin *))((* if ns.has_prev *)) $|$ ((* endif *))\href{((( contact.linkedin|url )))}{((( contact.linkedin_display|e )))}((* set ns.has_prev = true *))((* endif *))((* if contact.github *))((* if ns.has_prev *)) $|$ ((* endif *))\href{((( contact.github|url )))}{((( contact.github_display|e )))}((* set ns.has_prev = true *))((* endif *))((* if contact.website *))((* if ns.has_prev *)) $|$ ((* endif *))\href{((( contact.website|url )))}{((( contact.website_display|e )))}((* set ns.has_prev = true *))((* endif *))}
+\end{center}
+\vspace{-4pt}
+
+((* if summary *))
+\section{SUMMARY}
+((( summary|e )))\par
+((* if keywords_line *))
+\vspace{2pt}
+\textbf{Core Competencies:} ((( keywords_line|e )))\par
+((* endif *))
+((* elif keywords_line *))
+\section{SUMMARY}
+\textbf{Core Competencies:} ((( keywords_line|e )))\par
+((* endif *))
+
+((* if education *))
+\section{EDUCATION}
+((* for edu in education *))
+\textbf{((( edu.institution|e )))}((* if edu.location *)), ((( edu.location|e )))((* endif *))((* if edu.period *)) \hfill ((( edu.period|e )))((* endif *))\\
+\textit{((( edu.degree|e )))}((* if edu.score *)) \hfill \textbf{((( edu.score|e )))}((* endif *))\par
+((* endfor *))
+((* endif *))
+
+((* if skills_groups *))
+\section{TECHNICAL SKILLS}
+((* for g in skills_groups *))
+\textbf{((( g.name|e ))):} ((( g['items']|e )))((* if not loop.last *))\\[1pt]((* endif *))
+((* endfor *))\par
+((* endif *))
+
+((* if experience *))
+\section{EXPERIENCE}
+((* for exp in experience *))
+\textbf{((( exp.company|e )))}((* if exp.role *)) -- ((( exp.role|e )))((* endif *))((* if exp.period *)) \hfill ((( exp.period|e )))((* endif *))\par
+((* if exp.bullets *))
+\begin{itemize}
+((* for b in exp.bullets *))
+  \item ((( b|e )))
+((* endfor *))
+((* if exp.tech *))
+  \item[] \textit{((( exp.tech|e )))}
+((* endif *))
+\end{itemize}
+((* elif exp.tech *))
+\textit{((( exp.tech|e )))}\par
+((* endif *))
+((* endfor *))
+((* endif *))
+
+((* if projects *))
+\section{PROJECTS}
+((* for p in projects *))
+\textbf{((( p.name|e )))}((* if p.subtitle *)) -- ((( p.subtitle|e )))((* endif *))((* if p.tech *)) $|$ ((( p.tech|e )))((* endif *))((* if p.url *)) \hfill \href{((( p.url|url )))}{((* if "github" in p.url|lower *))GitHub((* else *))Link((* endif *))}((* endif *))\par
+((* if p.bullets *))
+\begin{itemize}
+((* for b in p.bullets *))
+  \item ((( b|e )))
+((* endfor *))
+\end{itemize}
+((* endif *))
+((* endfor *))
+((* endif *))
+
+((* if achievements *))
+\section{ACHIEVEMENTS}
+\begin{itemize}
+((* for a in achievements *))
+  \item ((( a|e )))
+((* endfor *))
+\end{itemize}
+((* endif *))
+
+((* if certifications *))
+\section{CERTIFICATIONS}
+((* for c in certifications *))
+((( c|e )))((* if not loop.last *)), ((* endif *))
+((* endfor *))\par
+((* endif *))
+
+((* if leadership *))
+\section{LEADERSHIP \& ACTIVITIES}
+\begin{itemize}
+((* for l in leadership *))
+  \item ((( l|e )))
+((* endfor *))
+\end{itemize}
+((* endif *))
+
+\end{document}
