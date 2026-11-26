@@ -1,8 +1,11 @@
 """CLI entry point for resume_builder."""
 
 import argparse
+import json
 import sys
 from typing import List, Optional
+
+from resume_builder import llm, research, settings
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -27,6 +30,10 @@ def _build_parser() -> argparse.ArgumentParser:
     ats_p.add_argument("pdf", help="Path to resume PDF.")
     ats_p.add_argument("jd", help="Path to job description text file.")
 
+    research_p = sub.add_parser("research", help="Research a company on the web.")
+    research_p.add_argument("--company", required=True, help="Target company name.")
+    research_p.add_argument("--role", default="", help="Optional target role title.")
+
     return parser
 
 
@@ -34,6 +41,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     """Parse CLI arguments and dispatch subcommands."""
     parser = _build_parser()
     args = parser.parse_args(argv)
+    if args.command == "research":
+        cfg = settings.load()
+        client = llm.get_client(cfg.get("llm") or {})
+        result = research.research_company(company=args.company, role=args.role, client=client)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
     print(f"Subcommand '{args.command}' is not implemented yet.", file=sys.stderr)
     return 1
 

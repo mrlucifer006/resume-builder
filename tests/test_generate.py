@@ -124,6 +124,18 @@ class TestGenerate(unittest.TestCase):
 
             with mock.patch("resume_builder.generate.latex.build_resume", side_effect=fake_build_resume), mock.patch(
                 "resume_builder.generate.ats.score", return_value=fake_ats
+            ), mock.patch(
+                "resume_builder.generate.research_mod.research_company",
+                return_value={
+                    "company": "R&D / AI",
+                    "summary": "",
+                    "products": [],
+                    "values": [],
+                    "tech": [],
+                    "sources": [],
+                    "fetched_at": "",
+                    "used_llm": False,
+                },
             ):
                 res = generate.build_tailored(cfg, "R&D / AI", "Café Dev", jd)
                 res2 = generate.build_tailored(cfg, "R&D / AI", "Café Dev", jd)

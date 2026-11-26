@@ -11,7 +11,7 @@ import tempfile
 from typing import Any, Dict, List, Optional
 import unicodedata
 
-from resume_builder import ats, latex, llm, paths, tailor
+from resume_builder import ats, latex, llm, paths, research as research_mod, tailor
 from resume_builder import profile as profile_mod
 from resume_builder import settings as settings_mod
 
@@ -77,6 +77,7 @@ def build_tailored(
     role: str,
     jd: str,
     about: str = "",
+    research: bool = True,
 ) -> Dict[str, Any]:
     """
     Generate a tailored resume PDF/TeX and ATS report under
@@ -103,7 +104,13 @@ def build_tailored(
     prof = profile_mod.load_full(cfg)
     client = llm.get_client(cfg.get("llm") or {})
 
-    t = tailor.tailor(profile=prof, jd=jd, company=company, role=role, client=client, about=about)
+    effective_about = str(about or "").strip()
+    research_data: Optional[Dict[str, Any]] = None
+    if research and not effective_about:
+        research_data = research_mod.research_company(company=company, role=role, client=client)
+        effective_about = research_mod.about_text(research_data)
+
+    t = tailor.tailor(profile=prof, jd=jd, company=company, role=role, client=client, about=effective_about)
     pdf, tex = latex.build_resume(profile=prof, tailored=t, out_dir=out_dir, name="resume")
     rep = ats.score(pdf_path=pdf, jd_text=jd, profile=prof, company=company, role=role)
 
@@ -117,7 +124,7 @@ def build_tailored(
                 company=company,
                 role=role,
                 client=client,
-                about=about,
+                about=effective_about,
                 extra_keywords=rep["missing_supported"],
             )
             retry_pdf, retry_tex = latex.build_resume(
@@ -137,8 +144,13 @@ def build_tailored(
                 shutil.rmtree(retry_dir, ignore_errors=True)
 
     (out_dir / "jd.txt").write_text(jd, encoding="utf-8")
-    if about and about.strip():
-        (out_dir / "about_company.txt").write_text(about.strip(), encoding="utf-8")
+    if research_data is not None:
+        (out_dir / "research.json").write_text(
+            json.dumps(research_data, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    if effective_about:
+        (out_dir / "about_company.txt").write_text(effective_about, encoding="utf-8")
 
     combined_report = copy.deepcopy(rep)
     meta = t.get("meta", {})
