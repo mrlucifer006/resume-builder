@@ -1,0 +1,28 @@
+Position: Python Backend Developer Intern
+Company: Nimbus Analytics
+Location: Remote / Hybrid
+
+About Nimbus Analytics:
+Nimbus Analytics builds high-throughput data processing platforms and predictive analytics tools for enterprise clients. We handle real-time streaming data, telemetry pipelines, and scalable APIs.
+
+Role Overview:
+We are looking for a passionate Python Backend Developer Intern to join our core engineering team. You will assist in developing robust REST APIs, optimizing relational databases, and containerizing microservices. You will work closely with our data engineering and ML teams to deploy models and build scalable backend solutions.
+
+Key Responsibilities:
+- Design, implement, and maintain high-performance REST APIs using Python and Flask.
+- Collaborate with the team on backend architecture and database modeling using PostgreSQL.
+- Package and deploy applications using Docker containers and Kubernetes clusters.
+- Integrate continuous integration and continuous deployment (CI/CD) pipelines with Git and GitHub Actions.
+- Optimize query performance and handle schema migrations.
+- Support data ingestion pipelines and interface with Machine Learning services.
+- Work in an Agile environment and communicate effectively within a cross-functional team.
+
+Qualifications & Requirements:
+- Hands-on experience with Python programming and web frameworks like Flask or FastAPI.
+- Solid understanding of REST API design and HTTP protocols.
+- Familiarity with relational databases, specifically PostgreSQL and SQL queries.
+- Working knowledge of Linux environments and Git version control.
+- Experience with Docker containerization; familiarity with Kubernetes is a plus.
+- Exposure to Machine Learning workflows or data analysis libraries is desirable.
+- Basic understanding of CI/CD concepts and automated testing.
+- Strong problem-solving skills and eager commitment to teamwork.
