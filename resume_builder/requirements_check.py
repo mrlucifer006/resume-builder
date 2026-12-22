@@ -258,7 +258,7 @@ def install_ollama() -> Dict[str, Any]:
                 "--accept-package-agreements",
             ]
             try:
-                proc = subprocess.run(cmd, check=False)
+                proc = subprocess.run(cmd, check=False, **latex.detached_console_kwargs())
                 return {
                     "started": proc.returncode == 0,
                     "manual_command": None,

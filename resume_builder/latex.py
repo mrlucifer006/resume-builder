@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -358,6 +359,20 @@ def render_tex(context: dict) -> str:
     return template.render(**context)
 
 
+def detached_console_kwargs() -> dict:
+    """
+    subprocess kwargs that keep a console child (tectonic, winget) off the server's console.
+
+    On Windows the server often runs as pythonw.exe attached to run.bat's console via
+    `start /B`. A console child would join that console, and when the window closes
+    (or gets Ctrl+C) Windows kills the child with STATUS_CONTROL_C_EXIT (0xC000013A).
+    CREATE_NO_WINDOW gives the child its own hidden console instead.
+    """
+    if sys.platform != "win32":
+        return {"stdin": subprocess.DEVNULL}
+    return {"stdin": subprocess.DEVNULL, "creationflags": subprocess.CREATE_NO_WINDOW}
+
+
 def compile_pdf(tex_str: str, out_dir: Union[str, Path], name: str = "resume") -> Path:
     """
     Compile LaTeX source string to PDF in out_dir using tectonic.
@@ -376,7 +391,9 @@ def compile_pdf(tex_str: str, out_dir: Union[str, Path], name: str = "resume") -
 
     cmd = [tectonic, "-X", "compile", "--outdir", str(out_dir), str(tex_path)]
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        res = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=300, **detached_console_kwargs()
+        )
     except subprocess.TimeoutExpired as exc:
         raise LatexError(f"Tectonic compilation timed out after 300 seconds: {exc}")
 
@@ -385,7 +402,9 @@ def compile_pdf(tex_str: str, out_dir: Union[str, Path], name: str = "resume") -
     ):
         cmd = [tectonic, str(tex_path), "-o", str(out_dir)]
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            res = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=300, **detached_console_kwargs()
+            )
         except subprocess.TimeoutExpired as exc:
             raise LatexError(f"Tectonic compilation timed out after 300 seconds: {exc}")
 
