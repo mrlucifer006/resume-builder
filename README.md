@@ -1,14 +1,38 @@
 # Resume Builder
 
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![LaTeX](https://img.shields.io/badge/LaTeX-Tectonic-008080?logo=latex&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A private, local-first LaTeX resume builder, job-description tailor, and ATS scorer that runs in your browser at `http://localhost:2006`.
 
 ## What it does
 
 - **First-run setup wizard** checks your tools, imports your existing PDF resume into an editable profile, and links your certificates and projects folders.
-- **Master resume** builds a clean, one-page LaTeX PDF (`Master/RESUME.pdf`) and automatically rebuilds it whenever you drop a new certificate or project folder in.
+- **Master resume** builds a clean LaTeX PDF (`Master/RESUME.pdf`), aiming for one page, and rebuilds it when you add a certificate or project folder while the app is running.
 - **Tailor for each job**: paste a company name, role, and job description to generate a tailored PDF + `.tex` file + ATS score report (with missing keywords highlighted).
 - **Company web research** (optional, on by default): looks up the company on DuckDuckGo and Wikipedia so tailoring emphasizes the parts of *your* background that match what the company builds and values.
-- **Fact-safe**: never invents skills, numbers, or experience you do not actually have.
+- **Fact guard**: rejects AI-written bullets that contain numbers or known skills missing from your profile. It can't catch everything, so read each resume before you send it.
+
+## Tech stack
+
+Python standard-library web server, Jinja2 templates, pypdf for PDF import, Tectonic for LaTeX, and a single-page HTML front end. AI calls go through small adapters for Ollama, OpenAI-compatible APIs, Anthropic and Gemini.
+
+## Project structure
+
+```text
+resume_builder/
+├── server.py            # localhost web server and API
+├── static/index.html    # browser UI and setup wizard
+├── resume_import.py     # reads an existing PDF resume
+├── tailor.py, ats.py    # job tailoring, fact guard, ATS estimate
+├── research.py          # optional company lookup
+├── latex.py             # template rendering and Tectonic
+├── watcher.py           # picks up new certificates and projects
+└── llm/                 # AI provider adapters
+tests/                   # unittest suite
+```
 
 ---
 
@@ -20,7 +44,7 @@ A private, local-first LaTeX resume builder, job-description tailor, and ATS sco
 - **AI engine (pick one):**
   - **Ollama** (free, runs locally on your laptop—suggested model: `qwen3.5:4b`), **or**
   - A cloud API key (**OpenAI**, **Groq**, **OpenRouter**, **Anthropic**, **Google Gemini**, or any **OpenAI-compatible** endpoint), **or**
-  - **None (Keyword-only mode)** — works offline with no AI at all.
+  - **None (Keyword-only mode)** — needs no AI. After Tectonic is installed it can work offline if you turn off company research.
 
 ---
 
@@ -87,7 +111,7 @@ The first time you open `http://localhost:2006`, a 6-step setup wizard walks you
 On the **Tailor** tab, **Research the company on the web** is checked by default:
 - Click **Research now** (or simply tailor) to look up the company via DuckDuckGo search, Wikipedia summary, and the top public pages (job-board pages that block bots like LinkedIn, Glassdoor, and Indeed are skipped).
 - Results are summarized and cached locally for 7 days, and placed in the editable **About the company** box.
-- **Strict fact guard:** technologies mentioned by the company only boost ranking and phrasing of skills *you already have*—they are never added to your resume as new skills.
+- **Strict fact guard:** research only gives the AI context for phrasing. Bullets that name known skills you don't have are rejected.
 - You can uncheck **Research the company on the web** on any run if you want to skip web lookup or write your own notes.
 
 ---
@@ -124,7 +148,7 @@ API keys are stored only in `settings.json` on your computer and are shown maske
 
 - The server binds strictly to `127.0.0.1` (localhost only) and is never exposed to the network.
 - **Resume text & job descriptions:** sent *only* to the AI provider you chose. If you pick **Ollama (local)** or **None (Keyword-only mode)**, your resume never leaves your laptop.
-- **Company web research:** *only* the **company name and role** are sent to DuckDuckGo and Wikipedia. Your name, resume, profile, and API keys are never sent.
+- **Company web research:** only the **company name** is sent to DuckDuckGo and Wikipedia, and the app then downloads a few of the top public pages. Your name, resume, profile, and API keys are never sent.
 
 ---
 
@@ -176,3 +200,17 @@ Use this checklist when testing on a fresh Windows 10/11 laptop:
 - [ ] **`run.bat` reuse & restart:** close the browser tab and run `run.bat`—confirm it opens `http://localhost:2006` without starting a duplicate server. Stop `pythonw.exe`, run `run.bat` again, and confirm the server restarts hidden (no console window) and opens the browser.
 - [ ] **Autostart on sign-in:** sign out and sign back in (or reboot), wait a few seconds, and confirm `http://localhost:2006` answers without manually running `run.bat`.
 - [ ] **`uninstall.bat`:** run `uninstall.bat`, confirm `ResumeBuilder.vbs` is deleted, `pythonw.exe` stops, the prompt asks before removing `%APPDATA%\ResumeBuilder`, and `%USERPROFILE%\Documents\Resume Builder` is untouched.
+
+---
+
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
+
+Run it with the Python from `.venv`. The server tests are slow, so the full suite takes several minutes.
+
+## License
+
+[MIT](LICENSE)
